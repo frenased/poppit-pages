@@ -1,0 +1,171 @@
+[
+  {
+    "name": "Create an account and open a private profile",
+    "sanity": true,
+    "viewport": "mobile",
+    "covers": [
+      "email sign-up",
+      "minimum-age confirmation",
+      "automatic profile creation",
+      "private-by-default profile"
+    ],
+    "description": "Verifies a new member can register and the profile is created with privacy enabled.",
+    "steps": [
+      "Open the sign-up screen",
+      "Enter a valid test email, a password with at least eight characters, a display name and a valid username",
+      "Confirm the minimum-age and community-rules checkbox",
+      "Submit the form and complete email confirmation if requested",
+      "Open the Profile tab"
+    ],
+    "expected": "The member can sign in and sees their profile with Private account enabled by default."
+  },
+  {
+    "name": "Draft an AI caption and publish the selected version",
+    "viewport": "desktop",
+    "covers": [
+      "authenticated post creation",
+      "AI caption generation",
+      "caption option selection",
+      "caption validation",
+      "feed read",
+      "database persistence",
+      "post sticker selection and persistence",
+      "sticker rendering in feed"
+    ],
+    "description": "Verifies the AI caption assistant returns editable options and the selected draft can be published and retained.",
+    "steps": [
+      "Sign in as a test member",
+      "Open Create and enter the idea 'A first POPPIT moment with friends at the weekend'",
+      "Select Draft captions with AI and wait for three caption options",
+      "Choose one option and confirm it appears in the editable caption field",
+      "Select two stickers in the post sticker picker",
+      "Publish the post",
+      "Refresh the page"
+    ],
+    "expected": "The selected AI caption and chosen stickers are published and remain visible in the member's feed after refresh."
+  },
+  {
+    "name": "Edit profile and publish an expiring story",
+    "viewport": "desktop",
+    "covers": [
+      "profile update",
+      "username validation",
+      "private/public account setting",
+      "profile persistence",
+      "24-hour story creation",
+      "story sticker selection and rendering",
+      "story audience privacy",
+      "story viewing",
+      "owner story deletion"
+    ],
+    "description": "Verifies profile edits persist and a member can create, view and remove a story that expires after 24 hours.",
+    "steps": [
+      "Sign in as a test member",
+      "Open Profile and edit the display name and bio",
+      "Keep Private account enabled and save",
+      "Verify the profile editor closes and an Edit profile button is shown",
+      "Tap Edit profile and verify the saved values are still populated",
+      "Open the Home feed and select Your story",
+      "Write a short update, select a story sticker and share it with approved followers",
+      "Open the newly created story",
+      "Delete the story using the owner controls",
+      "Refresh the page"
+    ],
+    "expected": "The profile changes persist, the editor closes after saving, Edit profile reopens it with saved values, the private story and its selected sticker are visible to its owner, the owner can delete it, and the deleted story no longer appears after refresh."
+  },
+  {
+    "name": "Like a post and receive personalised public recommendations",
+    "viewport": "desktop",
+    "covers": [
+      "like creation and removal",
+      "comment creation",
+      "comment sticker selection and rendering",
+      "comment safety moderation with sticker payload",
+      "saved posts",
+      "RLS-protected social actions",
+      "AI personalised discovery",
+      "public-only post recommendations",
+      "creator recommendations"
+    ],
+    "description": "Verifies POPPIT AI uses eligible public content and the member's likes and follows to recommend posts and creators.",
+    "setup": [
+      "Sign in as Actor A and publish at least two public text posts on different topics."
+    ],
+    "steps": [
+      "Sign in as Actor B",
+      "Like Actor A's public post",
+      "Open the comments panel and write a comment with one sticker attached",
+      "Verify the comment text and sticker appear in the thread",
+      "Open Discover and select Find my picks",
+      "Wait for the personalised post and creator recommendations",
+      "Follow a suggested public creator"
+    ],
+    "expected": "Discover shows recommended public posts with short reasons and suggested public creator cards; Actor B can follow a suggested creator."
+  },
+  {
+    "name": "Reject invalid input and show recoverable AI errors",
+    "viewport": "mobile",
+    "covers": [
+      "empty post validation",
+      "username format validation",
+      "visible form errors",
+      "invalid-write guardrail",
+      "AI caption error state and retry",
+      "AI discovery error state and retry"
+    ],
+    "description": "Verifies invalid forms are blocked and temporary AI endpoint failures are shown with a retry action.",
+    "qa_faults": [
+      {
+        "method": "POST",
+        "path": "/api/ai/captions",
+        "status": 503,
+        "body_json": {
+          "error": "simulated_ai_failure"
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/ai/discover",
+        "status": 503,
+        "body_json": {
+          "error": "simulated_ai_failure"
+        }
+      }
+    ],
+    "steps": [
+      "Sign in as a test member",
+      "Open Create and submit without text or media",
+      "Enter a valid post idea and select Draft captions with AI",
+      "Verify the caption assistant displays a recoverable error and Try again action",
+      "Open Discover and select Find my picks",
+      "Verify discovery displays a recoverable error and Try again action",
+      "Open Profile, enter a username containing spaces and attempt to save"
+    ],
+    "expected": "Empty posts and malformed usernames are rejected, while both AI features display clear error messages and retry controls."
+  },
+  {
+    "name": "Publish a video with resumable upload and visible progress",
+    "viewport": "mobile",
+    "covers": [
+      "video file selection on iPhone",
+      "MP4, WebM and MOV video MIME support",
+      "50 MB video size validation",
+      "Supabase TUS resumable upload",
+      "video upload progress feedback",
+      "post media attachment persistence",
+      "video playback in feed after refresh",
+      "cleanup of failed video posts"
+    ],
+    "description": "Verifies a member can upload a supported video using resumable chunks, see progress, and view the attached video after the post is published.",
+    "steps": [
+      "Sign in as a test member",
+      "Open Create and choose Video",
+      "Select a supported MP4, WebM or MOV test video smaller than 50 MB",
+      "Add a caption and one sticker",
+      "Publish and observe the upload progress indicator",
+      "Wait for the post to appear in Home",
+      "Refresh the page and open the same post"
+    ],
+    "expected": "The upload progresses to 100%, the video appears with playback controls in the post, the sticker remains visible, and the video remains attached after refresh. If upload fails, a clear error is shown and no empty sticker-only video post remains."
+  }
+]

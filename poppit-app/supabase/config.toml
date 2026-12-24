@@ -1,0 +1,4 @@
+project_id = "yhqzauztfqwohjdyydzm"
+
+[functions.poppit-api]
+verify_jwt = true
