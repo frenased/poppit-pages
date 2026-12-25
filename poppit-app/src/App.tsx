@@ -40,6 +40,7 @@ import { api } from './lib/poppit-api';
 import * as tus from 'tus-js-client';
 import { supabase } from './lib/supabase';
 import StoriesStrip from './components/StoriesStrip';
+import VideoTrimEditor from './components/VideoTrimEditor';
 import { packStickerContent, unpackStickerContent, StickerDisplay, StickerPicker } from './components/Stickers';
 
 type Profile = {
@@ -1776,48 +1777,15 @@ function App() {
                 <button type="button" role="tab" aria-selected={postMode === 'photo'} className={postMode === 'photo' ? 'active' : ''} onClick={() => { setPostMode('photo'); setPostFile(null); }}><ImagePlus size={17} /> Photo</button>
                 <button type="button" role="tab" aria-selected={postMode === 'video'} className={postMode === 'video' ? 'active' : ''} onClick={() => { setPostMode('video'); setPostFile(null); }}><Video size={17} /> Video</button>
               </div>
-              {postMode === 'video' && postFile && videoPreviewUrl && (
-                <section className="video-edit-panel" aria-label="Video preview and edit">
-                  <div className="video-edit-heading">
-                    <div>
-                      <strong>Video preview</strong>
-                      <small>Check your clip before sharing.</small>
-                    </div>
-                    <button type="button" className="video-sound-toggle" onClick={() => setVideoPreviewMuted(value => !value)} aria-pressed={videoPreviewMuted}>
-                      {videoPreviewMuted ? <VolumeX size={17} /> : <Volume2 size={17} />}
-                      {videoPreviewMuted ? 'Preview muted' : 'Original sound'}
-                    </button>
-                  </div>
-                  <video
-                    ref={videoPreviewRef}
-                    className="video-edit-preview"
-                    src={videoPreviewUrl}
-                    controls
-                    playsInline
-                    muted={videoPreviewMuted}
-                    onLoadedMetadata={event => setVideoPreviewDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)}
-                    onTimeUpdate={event => setVideoPreviewTime(event.currentTarget.currentTime)}
-                  />
-                  {videoPreviewDuration > 0 && (
-                    <div className="video-preview-timeline">
-                      <input
-                        aria-label="Preview position"
-                        type="range"
-                        min={0}
-                        max={videoPreviewDuration}
-                        step={0.1}
-                        value={Math.min(videoPreviewTime, videoPreviewDuration)}
-                        onChange={event => {
-                          const nextTime = Number(event.target.value);
-                          setVideoPreviewTime(nextTime);
-                          if (videoPreviewRef.current) videoPreviewRef.current.currentTime = nextTime;
-                        }}
-                      />
-                      <div><span>{Math.floor(videoPreviewTime)}s</span><span>{Math.ceil(videoPreviewDuration)}s</span></div>
-                    </div>
-                  )}
-                  <p className="video-edit-note">Sound setting controls the preview only. POPPIT keeps the original audio in the uploaded video.</p>
-                </section>
+              {postMode === 'video' && postFile && (
+                <VideoTrimEditor
+                  file={postFile}
+                  onExport={trimmedFile => {
+                    setPostFile(trimmedFile);
+                    setNotice('Trimmed video is ready. Review the preview, then publish when you are happy.');
+                    setErrorText('');
+                  }}
+                />
               )}
               <textarea
                 value={caption}
