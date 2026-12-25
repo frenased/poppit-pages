@@ -1760,6 +1760,7 @@ function App() {
               {postMode === 'video' && postFile && (
                 <VideoTrimEditor
                   file={postFile}
+                  caption={caption}
                   onExport={trimmedFile => {
                     setPostFile(trimmedFile);
                     setNotice('Trimmed video is ready. Review the preview, then publish when you are happy.');
