@@ -2100,3 +2100,53 @@ a {
     box-shadow: 0 0 0 3px rgba(120, 170, 255, .18), 0 5px 18px rgba(0, 0, 0, .32);
   }
 }
+
+
+/* POPPIT creator launch choices */
+.creator-launcher {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.creator-launch-option {
+  display: flex;
+  min-width: 0;
+  min-height: 116px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 13px 7px;
+  border: 1px solid var(--line, rgba(148, 163, 184, .2));
+  border-radius: 16px;
+  color: inherit;
+  background: var(--surface, rgba(255, 255, 255, .035));
+  cursor: pointer;
+  transition: transform .16s ease, border-color .16s ease, background .16s ease;
+}
+.creator-launch-option:active { transform: scale(.97); }
+.creator-launch-option:hover { border-color: rgba(119, 170, 255, .65); background: rgba(119, 170, 255, .08); }
+.creator-launch-option strong { font-size: 13px; }
+.creator-launch-option small { color: var(--muted, #8b98aa); font-size: 10px; text-align: center; }
+.creator-launch-icon {
+  display: grid;
+  width: 45px;
+  height: 45px;
+  place-items: center;
+  border-radius: 14px;
+  color: #dceaff;
+  background: rgba(119, 170, 255, .14);
+}
+.creator-record .creator-launch-icon {
+  color: #fff;
+  background: linear-gradient(135deg, #fa527a, #9c5cff);
+}
+.creator-hidden-input { display: none; }
+@media (max-width: 520px) {
+  .creator-launcher { gap: 7px; }
+  .creator-launch-option { min-height: 104px; padding: 10px 4px; border-radius: 13px; }
+  .creator-launch-option strong { font-size: 12px; }
+  .creator-launch-option small { font-size: 9px; }
+  .creator-launch-icon { width: 40px; height: 40px; }
+}
