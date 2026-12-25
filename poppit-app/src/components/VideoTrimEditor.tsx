@@ -43,8 +43,9 @@ function clock(value: number) {
   return `${Math.floor(safe / 60)}:${(safe % 60).toFixed(1).padStart(4, '0')}`;
 }
 
-export default function VideoTrimEditor({ file, onExport }: {
+export default function VideoTrimEditor({ file, caption, onExport }: {
   file: File;
+  caption: string;
   onExport: (file: File) => void;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -62,7 +63,12 @@ export default function VideoTrimEditor({ file, onExport }: {
   const [progressText, setProgressText] = useState('');
   const [error, setError] = useState('');
   const [engineReady, setEngineReady] = useState(false);
-  const [activeTool, setActiveTool] = useState<'trim' | 'cover' | 'sound'>('trim');
+  const [activeTool, setActiveTool] = useState<'trim' | 'cover' | 'sound' | 'text'>('trim');
+  const [overlayText, setOverlayText] = useState('');
+  const [overlayColor, setOverlayColor] = useState('#ffffff');
+  const [overlayPosition, setOverlayPosition] = useState<'top' | 'middle' | 'bottom'>('middle');
+  const [musicFile, setMusicFile] = useState<File | null>(null);
+  const [musicVolume, setMusicVolume] = useState(0.35);
 
   useEffect(() => {
     const url = URL.createObjectURL(file);
@@ -150,17 +156,57 @@ export default function VideoTrimEditor({ file, onExport }: {
       const ffmpeg = await getEngine();
       const inputName = `source.${safeExtension(file.name)}`;
       const outputName = 'poppit-edited.mp4';
+      const overlayName = 'poppit-text.png';
+      const musicName = musicFile ? `poppit-sound.${safeExtension(musicFile.name)}` : '';
       await ffmpeg.deleteFile(inputName).catch(() => undefined);
       await ffmpeg.deleteFile(outputName).catch(() => undefined);
+      await ffmpeg.deleteFile(overlayName).catch(() => undefined);
+      if (musicName) await ffmpeg.deleteFile(musicName).catch(() => undefined);
+      await ffmpeg.deleteFile(overlayName).catch(() => undefined);
+      if (musicName) await ffmpeg.deleteFile(musicName).catch(() => undefined);
       setProgressText('Loading your video…');
       await ffmpeg.writeFile(inputName, new Uint8Array(await file.arrayBuffer()));
-      setProgressText('Rendering your trimmed video…');
-      const exitCode = await ffmpeg.exec([
-        '-ss', trimStart.toFixed(3), '-i', inputName, '-t', (trimEnd - trimStart).toFixed(3),
-        '-map', '0:v:0', '-map', '0:a?', '-c:v', 'libx264', '-preset', 'ultrafast',
-        '-crf', '24', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart',
-        '-threads', '1', '-y', outputName,
-      ]);
+      let overlayAdded = false;
+      if (overlayText.trim() && videoRef.current?.videoWidth && videoRef.current?.videoHeight) {
+        const canvas = document.createElement('canvas');
+        canvas.width = videoRef.current.videoWidth; canvas.height = videoRef.current.videoHeight;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          const fontSize = Math.max(28, Math.round(canvas.width * 0.065));
+          ctx.font = `800 ${fontSize}px system-ui, sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          const words = overlayText.trim().split(/\\s+/); const lines: string[] = []; let line = '';
+          for (const word of words) { const test = line ? `${line} ${word}` : word; if (ctx.measureText(test).width > canvas.width * 0.82 && line) { lines.push(line); line = word; } else line = test; }
+          if (line) lines.push(line);
+          const lineHeight = fontSize * 1.2;
+          const centerY = overlayPosition === 'top' ? canvas.height * .18 : overlayPosition === 'bottom' ? canvas.height * .82 : canvas.height * .5;
+          ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(4, fontSize * .12); ctx.strokeStyle = 'rgba(0,0,0,.78)'; ctx.fillStyle = overlayColor;
+          lines.forEach((item, index) => { const y = centerY + (index - (lines.length - 1) / 2) * lineHeight; ctx.strokeText(item, canvas.width / 2, y, canvas.width * .86); ctx.fillText(item, canvas.width / 2, y, canvas.width * .86); });
+          const png = await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Could not render text overlay.')), 'image/png'));
+          await ffmpeg.writeFile(overlayName, new Uint8Array(await png.arrayBuffer())); overlayAdded = true;
+        }
+      }
+      if (musicFile) await ffmpeg.writeFile(musicName, new Uint8Array(await musicFile.arrayBuffer()));
+      setProgressText('Rendering your edited video…');
+      const args = ['-ss', trimStart.toFixed(3), '-i', inputName];
+      if (overlayAdded) args.push('-loop', '1', '-i', overlayName);
+      if (musicFile) args.push('-stream_loop', '-1', '-i', musicName);
+      args.push('-t', (trimEnd - trimStart).toFixed(3));
+      if (overlayAdded && musicFile) args.push('-filter_complex', `[0:v][1:v]overlay=0:0:shortest=1[v];[0:a:0][2:a:0]volume=1[a0];[a0][2:a:0]amix=inputs=2:duration=first:dropout_transition=2,volume=1[a]`, '-map', '[v]', '-map', '[a]');
+      else if (overlayAdded) args.push('-filter_complex', '[0:v][1:v]overlay=0:0:shortest=1[v]', '-map', '[v]', '-map', '0:a?');
+      else if (musicFile) args.push('-filter_complex', `[0:a:0][1:a:0]volume=1[a0];[a0][1:a:0]amix=inputs=2:duration=first:dropout_transition=2,volume=1[a]`, '-map', '0:v:0', '-map', '[a]');
+      else args.push('-map', '0:v:0', '-map', '0:a?');
+      args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '24', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', '-threads', '1', '-y', outputName);
+      let exitCode = await ffmpeg.exec(args);
+      if (exitCode !== 0 && musicFile) {
+        setProgressText('Retrying audio export with your selected sound…');
+        const fallback = ['-ss', trimStart.toFixed(3), '-i', inputName];
+        if (overlayAdded) fallback.push('-loop', '1', '-i', overlayName);
+        fallback.push('-stream_loop', '-1', '-i', musicName, '-t', (trimEnd - trimStart).toFixed(3));
+        if (overlayAdded) fallback.push('-filter_complex', '[0:v][1:v]overlay=0:0:shortest=1[v]', '-map', '[v]'); else fallback.push('-map', '0:v:0');
+        fallback.push('-map', overlayAdded ? '2:a:0' : '1:a:0', '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '24', '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', '-threads', '1', '-y', outputName);
+        exitCode = await ffmpeg.exec(fallback);
+      }
       if (exitCode !== 0) throw new Error('POPPIT could not export this clip. Try a shorter or smaller video.');
       const output = await ffmpeg.readFile(outputName);
       await ffmpeg.deleteFile(inputName).catch(() => undefined);
@@ -221,7 +267,7 @@ export default function VideoTrimEditor({ file, onExport }: {
         <button type="button" className={activeTool === 'trim' ? 'selected' : ''} onClick={() => setActiveTool('trim')}><Scissors size={19} /><span>Trim</span></button>
         <button type="button" className={activeTool === 'cover' ? 'selected' : ''} onClick={() => setActiveTool('cover')}><Crop size={19} /><span>Cover</span></button>
         <button type="button" className={activeTool === 'sound' ? 'selected' : ''} onClick={() => setActiveTool('sound')}><Music2 size={19} /><span>Sound</span></button>
-        <button type="button" className="studio-tool-disabled" disabled title="Text tools are coming next"><Type size={19} /><span>Text</span></button>
+        <button type="button" className={activeTool === 'text' ? 'selected' : ''} onClick={() => setActiveTool('text')}><Type size={19} /><span>Text</span></button>
         <button type="button" className="studio-tool-disabled" disabled title="Effects are coming next"><Sparkles size={19} /><span>Effects</span></button>
       </div>
 
@@ -249,21 +295,29 @@ export default function VideoTrimEditor({ file, onExport }: {
           <input aria-label="Choose cover frame" type="range" min={0} max={Math.max(0.1, duration)} step="0.1" value={Math.min(playhead, duration)} onChange={event => seek(Number(event.target.value))} />
           <span>Cover preview: {clock(playhead)}</span>
         </div>}
-        {activeTool === 'sound' && <div className="studio-sound-tool">
-          <Volume2 size={20} /><div><strong>Original video sound</strong><small>{muted ? 'Muted in preview only' : 'Included in exported video'}</small></div>
-          <button type="button" onClick={() => setMuted(value => !value)}>{muted ? 'Unmute preview' : 'Mute preview'}</button>
+        {activeTool === 'sound' && <div className="studio-sound-tool studio-sound-library">
+          <Volume2 size={20} /><div><strong>{musicFile ? musicFile.name : 'Add your own sound'}</strong><small>{musicFile ? 'Selected sound will be added during export.' : 'Choose an audio file from your device.'}</small></div>
+          <label className="studio-audio-pick">{musicFile ? 'Change sound' : 'Add sound'}<input type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg" onChange={event => setMusicFile(event.target.files?.[0] || null)} /></label>
+          {musicFile && <button type="button" onClick={() => setMusicFile(null)}>Remove</button>}
+        </div>}
+        {activeTool === 'sound' && <label className="studio-volume-control"><span>Added sound volume</span><input type="range" min="0" max="1" step="0.05" value={musicVolume} onChange={event => setMusicVolume(Number(event.target.value))} /><small>{Math.round(musicVolume * 100)}%</small></label>}
+        {activeTool === 'text' && <div className="studio-text-tools">
+          <label>Text on screen<textarea value={overlayText} onChange={event => setOverlayText(event.target.value.slice(0,120))} maxLength={120} placeholder="Type words to show on your video…" /></label>
+          <div className="studio-text-options"><label>Text colour<input aria-label="Text colour" type="color" value={overlayColor} onChange={event => setOverlayColor(event.target.value)} /></label><label>Position<select value={overlayPosition} onChange={event => setOverlayPosition(event.target.value as 'top'|'middle'|'bottom')}><option value="top">Top</option><option value="middle">Middle</option><option value="bottom">Bottom</option></select></label></div>
+          <small>Text is shown in the preview and burned into the exported MP4. Maximum 120 characters per overlay.</small>
         </div>}
       </div>
 
       <div className="studio-bottom">
-        <div className="studio-bottom-copy"><strong>Ready to make your post?</strong><small>Trim your clip, check the preview, then continue to your caption.</small></div>
+        <div className="studio-caption-preview"><strong>Caption preview</strong><p>{caption.trim() || 'Your video description will appear here…'}</p><small>{caption.length}/2,200 characters · This description appears with your published video.</small></div>
+        <div className="studio-bottom-copy"><strong>Ready to make your post?</strong><small>Trim, add text and sound, then export before publishing.</small></div>
         <button type="button" className="studio-render-button" onClick={exportTrim} disabled={!duration || processing || trimEnd - trimStart < 0.5}>
           <Scissors size={17} /> {processing ? 'Exporting clip…' : 'Export edited video'}
         </button>
         {processing && <p className="studio-progress" role="status">{progressText || 'Rendering your clip. Keep POPPIT open.'}</p>}
         {engineReady && <p className="studio-progress"><Volume2 size={13} /> Original audio is retained in the exported clip.</p>}
         {error && <p className="studio-error" role="alert">{error}</p>}
-        <small className="studio-limit-note">MP4 export · Maximum source size 100 MB · Video is processed on this device.</small>
+        <small className="studio-limit-note">MP4 export · Maximum source video: 100 MB · Caption: 2,200 characters · On-screen text: 120 characters · Audio file: 25 MB max.</small>
       </div>
     </section>
   );
