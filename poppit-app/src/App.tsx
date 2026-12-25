@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type FormEvent,
 } from 'react';
@@ -616,6 +617,9 @@ function App() {
     'public'
   );
   const [postFile, setPostFile] = useState<File | null>(null);
+  const videoCaptureRef = useRef<HTMLInputElement>(null);
+  const videoUploadRef = useRef<HTMLInputElement>(null);
+  const photoUploadRef = useRef<HTMLInputElement>(null);
   const [postMode, setPostMode] = useState<'text' | 'photo' | 'video'>('text');
   const [posting, setPosting] = useState(false);
   const [postUploadProgress, setPostUploadProgress] = useState<number | null>(null);
@@ -1662,6 +1666,31 @@ function App() {
               <p className="muted">
                 Share a thought, photo or video with your community.
               </p>
+            </div>
+            <div className="creator-launcher" aria-label="Choose how to create">
+              <button type="button" className="creator-launch-option creator-record" onClick={() => videoCaptureRef.current?.click()}>
+                <span className="creator-launch-icon"><Video size={24} /></span>
+                <strong>Record</strong>
+                <small>Make a new video</small>
+              </button>
+              <button type="button" className="creator-launch-option" onClick={() => videoUploadRef.current?.click()}>
+                <span className="creator-launch-icon"><ImagePlus size={24} /></span>
+                <strong>Upload</strong>
+                <small>Choose a video</small>
+              </button>
+              <button type="button" className="creator-launch-option" onClick={() => photoUploadRef.current?.click()}>
+                <span className="creator-launch-icon"><Camera size={24} /></span>
+                <strong>Photo</strong>
+                <small>Share a picture</small>
+              </button>
+              <button type="button" className="creator-launch-option" onClick={() => { setPostMode('text'); setPostFile(null); }}>
+                <span className="creator-launch-icon"><MessageCircle size={24} /></span>
+                <strong>Text</strong>
+                <small>Share a thought</small>
+              </button>
+              <input ref={videoCaptureRef} className="creator-hidden-input" type="file" accept="video/*" capture="environment" onChange={event => { const file = event.target.files?.[0]; if (file) { setPostMode('video'); setPostFile(file); } event.target.value = ''; }} />
+              <input ref={videoUploadRef} className="creator-hidden-input" type="file" accept="video/mp4,video/webm,video/quicktime,.mov" onChange={event => { const file = event.target.files?.[0]; if (file) { setPostMode('video'); setPostFile(file); } event.target.value = ''; }} />
+              <input ref={photoUploadRef} className="creator-hidden-input" type="file" accept="image/jpeg,image/png,image/webp" onChange={event => { const file = event.target.files?.[0]; if (file) { setPostMode('photo'); setPostFile(file); } event.target.value = ''; }} />
             </div>
             <form className="composer-card" onSubmit={createPost}>
               <div className="composer-author">
