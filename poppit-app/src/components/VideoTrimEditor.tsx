@@ -2,20 +2,37 @@ import { useEffect, useRef, useState } from 'react';
 import { Scissors, Volume2 } from 'lucide-react';
 
 type FFmpegInstance = {
-  load: (config: { coreURL: string; wasmURL: string }) => Promise<void>;
+  load: (config: { coreURL: string; wasmURL: string; classWorkerURL?: string }) => Promise<void>;
   writeFile: (name: string, data: Uint8Array) => Promise<void>;
   exec: (args: string[]) => Promise<number>;
   readFile: (name: string) => Promise<Uint8Array | string>;
   deleteFile: (name: string) => Promise<void>;
 };
 
-const FFMPEG_MODULE_URL = 'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/esm/index.js';
+const FFMPEG_VERSION = '0.12.15';
+const FFMPEG_MODULE_BASE = `https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@${FFMPEG_VERSION}/dist/esm`;
 const FFMPEG_CORE_BASE = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
 
 async function fetchBlobUrl(url: string, type: string) {
   const response = await fetch(url);
   if (!response.ok) throw new Error('Could not download the video editor engine. Check your connection and try again.');
   return URL.createObjectURL(new Blob([await response.arrayBuffer()], { type }));
+}
+
+async function createSafariWorkerUrl() {
+  const workerResponse = await fetch(`${FFMPEG_MODULE_BASE}/worker.js`);
+  if (!workerResponse.ok) throw new Error('Could not download the video editor worker.');
+  let source = await workerResponse.text();
+  // A module worker created from the CDN is cross-origin and Safari rejects it.
+  // Make the worker same-origin (blob URL) and resolve its module imports explicitly.
+  source = source
+    .replaceAll('"./const.js"', `"${FFMPEG_MODULE_BASE}/const.js"`)
+    .replaceAll("'./const.js'", `'${FFMPEG_MODULE_BASE}/const.js'`)
+    .replaceAll('"./utils.js"', `"${FFMPEG_MODULE_BASE}/utils.js"`)
+    .replaceAll("'./utils.js'", `'${FFMPEG_MODULE_BASE}/utils.js'`)
+    .replaceAll('"./errors.js"', `"${FFMPEG_MODULE_BASE}/errors.js"`)
+    .replaceAll("'./errors.js'", `'${FFMPEG_MODULE_BASE}/errors.js'`);
+  return URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
 }
 
 function safeExtension(name: string) {
@@ -68,14 +85,17 @@ export default function VideoTrimEditor({ file, onExport }: {
   async function getEngine() {
     if (ffmpegRef.current) return ffmpegRef.current;
     setProgressText('Loading video editor…');
-    const module = await import(/* @vite-ignore */ FFMPEG_MODULE_URL) as {
+    const module = await import(/* @vite-ignore */ `${FFMPEG_MODULE_BASE}/index.js`) as {
       FFmpeg: new () => FFmpegInstance;
     };
     const ffmpeg = new module.FFmpeg();
-    const coreURL = await fetchBlobUrl(`${FFMPEG_CORE_BASE}/ffmpeg-core.js`, 'text/javascript');
-    const wasmURL = await fetchBlobUrl(`${FFMPEG_CORE_BASE}/ffmpeg-core.wasm`, 'application/wasm');
-    engineUrlsRef.current.push(coreURL, wasmURL);
-    await ffmpeg.load({ coreURL, wasmURL });
+    const [coreURL, wasmURL, classWorkerURL] = await Promise.all([
+      fetchBlobUrl(`${FFMPEG_CORE_BASE}/ffmpeg-core.js`, 'text/javascript'),
+      fetchBlobUrl(`${FFMPEG_CORE_BASE}/ffmpeg-core.wasm`, 'application/wasm'),
+      createSafariWorkerUrl(),
+    ]);
+    engineUrlsRef.current.push(coreURL, wasmURL, classWorkerURL);
+    await ffmpeg.load({ coreURL, wasmURL, classWorkerURL });
     ffmpegRef.current = ffmpeg;
     setEngineReady(true);
     return ffmpeg;
