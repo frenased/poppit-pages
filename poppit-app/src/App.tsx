@@ -31,6 +31,8 @@ import {
   Sparkles,
   UserRound,
   Users,
+  Volume2,
+  VolumeX,
   Video,
   X,
 } from 'lucide-react';
@@ -617,12 +619,31 @@ function App() {
     'public'
   );
   const [postFile, setPostFile] = useState<File | null>(null);
+  const videoPreviewRef = useRef<HTMLVideoElement>(null);
+  const [videoPreviewUrl, setVideoPreviewUrl] = useState('');
+  const [videoPreviewMuted, setVideoPreviewMuted] = useState(false);
+  const [videoPreviewDuration, setVideoPreviewDuration] = useState(0);
+  const [videoPreviewTime, setVideoPreviewTime] = useState(0);
   const videoCaptureRef = useRef<HTMLInputElement>(null);
   const videoUploadRef = useRef<HTMLInputElement>(null);
   const photoUploadRef = useRef<HTMLInputElement>(null);
   const [postMode, setPostMode] = useState<'text' | 'photo' | 'video'>('text');
   const [posting, setPosting] = useState(false);
   const [postUploadProgress, setPostUploadProgress] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!postFile || postMode !== 'video') {
+      setVideoPreviewUrl('');
+      setVideoPreviewDuration(0);
+      setVideoPreviewTime(0);
+      return;
+    }
+    const previewUrl = URL.createObjectURL(postFile);
+    setVideoPreviewUrl(previewUrl);
+    setVideoPreviewDuration(0);
+    setVideoPreviewTime(0);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [postFile, postMode]);
   const [editName, setEditName] = useState('');
   const [editUsername, setEditUsername] = useState('');
   const [editBio, setEditBio] = useState('');
@@ -1755,6 +1776,49 @@ function App() {
                 <button type="button" role="tab" aria-selected={postMode === 'photo'} className={postMode === 'photo' ? 'active' : ''} onClick={() => { setPostMode('photo'); setPostFile(null); }}><ImagePlus size={17} /> Photo</button>
                 <button type="button" role="tab" aria-selected={postMode === 'video'} className={postMode === 'video' ? 'active' : ''} onClick={() => { setPostMode('video'); setPostFile(null); }}><Video size={17} /> Video</button>
               </div>
+              {postMode === 'video' && postFile && videoPreviewUrl && (
+                <section className="video-edit-panel" aria-label="Video preview and edit">
+                  <div className="video-edit-heading">
+                    <div>
+                      <strong>Video preview</strong>
+                      <small>Check your clip before sharing.</small>
+                    </div>
+                    <button type="button" className="video-sound-toggle" onClick={() => setVideoPreviewMuted(value => !value)} aria-pressed={videoPreviewMuted}>
+                      {videoPreviewMuted ? <VolumeX size={17} /> : <Volume2 size={17} />}
+                      {videoPreviewMuted ? 'Preview muted' : 'Original sound'}
+                    </button>
+                  </div>
+                  <video
+                    ref={videoPreviewRef}
+                    className="video-edit-preview"
+                    src={videoPreviewUrl}
+                    controls
+                    playsInline
+                    muted={videoPreviewMuted}
+                    onLoadedMetadata={event => setVideoPreviewDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)}
+                    onTimeUpdate={event => setVideoPreviewTime(event.currentTarget.currentTime)}
+                  />
+                  {videoPreviewDuration > 0 && (
+                    <div className="video-preview-timeline">
+                      <input
+                        aria-label="Preview position"
+                        type="range"
+                        min={0}
+                        max={videoPreviewDuration}
+                        step={0.1}
+                        value={Math.min(videoPreviewTime, videoPreviewDuration)}
+                        onChange={event => {
+                          const nextTime = Number(event.target.value);
+                          setVideoPreviewTime(nextTime);
+                          if (videoPreviewRef.current) videoPreviewRef.current.currentTime = nextTime;
+                        }}
+                      />
+                      <div><span>{Math.floor(videoPreviewTime)}s</span><span>{Math.ceil(videoPreviewDuration)}s</span></div>
+                    </div>
+                  )}
+                  <p className="video-edit-note">Sound setting controls the preview only. POPPIT keeps the original audio in the uploaded video.</p>
+                </section>
+              )}
               <textarea
                 value={caption}
                 onChange={e => setCaption(e.target.value)}
