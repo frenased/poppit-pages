@@ -201,6 +201,24 @@ function AuthScreen() {
   const [errorText, setErrorText] = useState('');
   const [notice, setNotice] = useState('');
 
+  async function signInWithGoogle() {
+    setErrorText('');
+    setNotice('');
+    if (mode === 'signup' && !ageConfirmed) {
+      setErrorText('Please confirm that you are at least 13 years old.');
+      return;
+    }
+    setBusy(true);
+    const result = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin },
+    });
+    if (result.error) {
+      setBusy(false);
+      setErrorText(result.error.message);
+    }
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorText('');
@@ -360,6 +378,16 @@ function AuthScreen() {
                 </span>
               </label>
             )}
+            <button
+              type="button"
+              className="google-btn full-btn"
+              onClick={signInWithGoogle}
+              disabled={busy}
+            >
+              <span className="google-g" aria-hidden="true">G</span>
+              {busy ? 'Connecting…' : 'Continue with Google'}
+            </button>
+            <div className="auth-divider"><span>OR CONTINUE WITH EMAIL</span></div>
             {errorText && (
               <div className="form-alert" role="alert">
                 {errorText}
