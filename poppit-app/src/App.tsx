@@ -31,8 +31,6 @@ import {
   Sparkles,
   UserRound,
   Users,
-  Volume2,
-  VolumeX,
   Video,
   X,
 } from 'lucide-react';
@@ -620,11 +618,6 @@ function App() {
     'public'
   );
   const [postFile, setPostFile] = useState<File | null>(null);
-  const videoPreviewRef = useRef<HTMLVideoElement>(null);
-  const [videoPreviewUrl, setVideoPreviewUrl] = useState('');
-  const [videoPreviewMuted, setVideoPreviewMuted] = useState(false);
-  const [videoPreviewDuration, setVideoPreviewDuration] = useState(0);
-  const [videoPreviewTime, setVideoPreviewTime] = useState(0);
   const videoCaptureRef = useRef<HTMLInputElement>(null);
   const videoUploadRef = useRef<HTMLInputElement>(null);
   const photoUploadRef = useRef<HTMLInputElement>(null);
@@ -632,19 +625,6 @@ function App() {
   const [posting, setPosting] = useState(false);
   const [postUploadProgress, setPostUploadProgress] = useState<number | null>(null);
 
-  useEffect(() => {
-    if (!postFile || postMode !== 'video') {
-      setVideoPreviewUrl('');
-      setVideoPreviewDuration(0);
-      setVideoPreviewTime(0);
-      return;
-    }
-    const previewUrl = URL.createObjectURL(postFile);
-    setVideoPreviewUrl(previewUrl);
-    setVideoPreviewDuration(0);
-    setVideoPreviewTime(0);
-    return () => URL.revokeObjectURL(previewUrl);
-  }, [postFile, postMode]);
   const [editName, setEditName] = useState('');
   const [editUsername, setEditUsername] = useState('');
   const [editBio, setEditBio] = useState('');
