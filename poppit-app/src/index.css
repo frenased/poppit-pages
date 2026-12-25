@@ -2303,3 +2303,12 @@ a {
 .studio-volume-control{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center;color:#aebbd0;font-size:10px}
 .studio-volume-control input{grid-column:1/2;width:100%;accent-color:#b9ef82}
 .studio-volume-control small{grid-column:2;grid-row:2;color:#e8f1ff}
+
+
+/* POPPIT Studio photo editing */
+.photo-studio-stage{min-height:300px}
+.studio-photo-preview{display:block;width:auto;max-width:100%;height:min(58vh,480px);min-height:220px;object-fit:contain;border-radius:13px;background:#020407}
+.photo-studio-rail{grid-template-columns:repeat(2,minmax(0,1fr))}
+.photo-studio-rail>span{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px;color:#c6ddff;font-size:11px;font-weight:700}
+.photo-studio-tools{gap:12px}
+@media(max-width:520px){.studio-photo-preview{height:min(52vh,410px);min-height:220px}}
