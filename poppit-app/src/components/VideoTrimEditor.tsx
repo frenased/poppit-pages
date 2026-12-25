@@ -151,6 +151,10 @@ export default function VideoTrimEditor({ file, caption, onExport }: {
       setError('This video exceeds POPPIT’s 100 MB upload limit. Choose a smaller video.');
       return;
     }
+    if (musicFile && musicFile.size > 25 * 1024 * 1024) {
+      setError('Your added sound exceeds POPPIT’s 25 MB audio limit. Choose a smaller audio file.');
+      return;
+    }
     setProcessing(true); setError('');
     try {
       const ffmpeg = await getEngine();
@@ -192,9 +196,9 @@ export default function VideoTrimEditor({ file, caption, onExport }: {
       if (overlayAdded) args.push('-loop', '1', '-i', overlayName);
       if (musicFile) args.push('-stream_loop', '-1', '-i', musicName);
       args.push('-t', (trimEnd - trimStart).toFixed(3));
-      if (overlayAdded && musicFile) args.push('-filter_complex', `[0:v][1:v]overlay=0:0:shortest=1[v];[0:a:0][2:a:0]volume=1[a0];[a0][2:a:0]amix=inputs=2:duration=first:dropout_transition=2,volume=1[a]`, '-map', '[v]', '-map', '[a]');
+      if (overlayAdded && musicFile) args.push('-filter_complex', `[0:v][1:v]overlay=0:0:shortest=1[v];[0:a:0]volume=1[a0];[2:a:0]volume=${musicVolume}[a1];[a0][a1]amix=inputs=2:duration=first:dropout_transition=2[a]`, '-map', '[v]', '-map', '[a]');
       else if (overlayAdded) args.push('-filter_complex', '[0:v][1:v]overlay=0:0:shortest=1[v]', '-map', '[v]', '-map', '0:a?');
-      else if (musicFile) args.push('-filter_complex', `[0:a:0][1:a:0]volume=1[a0];[a0][1:a:0]amix=inputs=2:duration=first:dropout_transition=2,volume=1[a]`, '-map', '0:v:0', '-map', '[a]');
+      else if (musicFile) args.push('-filter_complex', `[0:a:0]volume=1[a0];[1:a:0]volume=${musicVolume}[a1];[a0][a1]amix=inputs=2:duration=first:dropout_transition=2[a]`, '-map', '0:v:0', '-map', '[a]');
       else args.push('-map', '0:v:0', '-map', '0:a?');
       args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '24', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', '-threads', '1', '-y', outputName);
       let exitCode = await ffmpeg.exec(args);
