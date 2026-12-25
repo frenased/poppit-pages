@@ -39,6 +39,7 @@ import * as tus from 'tus-js-client';
 import { supabase } from './lib/supabase';
 import StoriesStrip from './components/StoriesStrip';
 import VideoTrimEditor from './components/VideoTrimEditor';
+import PhotoStudio from './components/PhotoStudio';
 import { packStickerContent, unpackStickerContent, StickerDisplay, StickerPicker } from './components/Stickers';
 
 type Profile = {
@@ -1757,6 +1758,13 @@ function App() {
                 <button type="button" role="tab" aria-selected={postMode === 'photo'} className={postMode === 'photo' ? 'active' : ''} onClick={() => { setPostMode('photo'); setPostFile(null); }}><ImagePlus size={17} /> Photo</button>
                 <button type="button" role="tab" aria-selected={postMode === 'video'} className={postMode === 'video' ? 'active' : ''} onClick={() => { setPostMode('video'); setPostFile(null); }}><Video size={17} /> Video</button>
               </div>
+              {postMode === 'photo' && postFile && (
+                <PhotoStudio file={postFile} caption={caption} onExport={editedPhoto => {
+                  setPostFile(editedPhoto);
+                  setNotice('Edited photo is ready. Review the preview, then publish when you are happy.');
+                  setErrorText('');
+                }} />
+              )}
               {postMode === 'video' && postFile && (
                 <VideoTrimEditor
                   file={postFile}
@@ -1790,13 +1798,13 @@ function App() {
                     type="file"
                     accept={postMode === 'photo' ? 'image/jpeg,image/png,image/webp' : postMode === 'video' ? 'video/mp4,video/webm,video/quicktime,.mov' : 'image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,.mov'}
                     disabled={posting}
-                    onChange={e => setPostFile(e.target.files?.[0] || null)}
+                    onChange={e => { const file = e.target.files?.[0]; if (file && file.size > 100 * 1024 * 1024) { setErrorText('This file is larger than POPPIT’s 100 MB upload limit. Choose a smaller file.'); e.target.value = ''; return; } setPostFile(file || null); }}
                   />
                   {postMode === 'video' ? <Video size={18} /> : <ImagePlus size={18} />}
                   <span>{postMode === 'video' ? 'Choose video' : postMode === 'photo' ? 'Choose photo' : 'Add media'}</span>
                 </label>
                 {postMode === 'video' && <span className="tiny-note">MP4, WebM or iPhone MOV · Maximum 100 MB per video.</span>}
-                {postMode === 'photo' && <span className="tiny-note">JPG, PNG or WebP · Maximum 50 MB per file.</span>}
+                {postMode === 'photo' && <span className="tiny-note">JPG, PNG or WebP · Maximum 100 MB per photo.</span>}
                 <select
                   value={visibility}
                   onChange={e =>
