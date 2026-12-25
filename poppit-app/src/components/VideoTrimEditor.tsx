@@ -94,6 +94,8 @@ export default function VideoTrimEditor({ file, onExport }: {
       const inputName = `source.${safeExtension(file.name)}`;
       const outputName = 'poppit-trimmed.mp4';
       setProgressText('Preparing your selected section…');
+      await ffmpeg.deleteFile(inputName).catch(() => undefined);
+      await ffmpeg.deleteFile(outputName).catch(() => undefined);
       await ffmpeg.writeFile(inputName, new Uint8Array(await file.arrayBuffer()));
       setProgressText('Trimming and exporting MP4…');
       const seconds = Math.max(0.5, trimEnd - trimStart);
@@ -114,6 +116,8 @@ export default function VideoTrimEditor({ file, onExport }: {
       ]);
       if (exitCode !== 0) throw new Error('The video editor could not export this file. Try a shorter or smaller clip.');
       const output = await ffmpeg.readFile(outputName);
+      await ffmpeg.deleteFile(inputName).catch(() => undefined);
+      await ffmpeg.deleteFile(outputName).catch(() => undefined);
       if (typeof output === 'string') throw new Error('The exported video could not be read.');
       const exported = new File([new Uint8Array(output)], 'poppit-trimmed.mp4', {
         type: 'video/mp4',
