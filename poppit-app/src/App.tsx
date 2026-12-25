@@ -1693,7 +1693,7 @@ function App() {
               </button>
               <input ref={videoCaptureRef} className="creator-hidden-input" type="file" accept="video/*" capture="environment" onChange={event => { const file = event.target.files?.[0]; if (file) { setPostMode('video'); setPostFile(file); } event.target.value = ''; }} />
               <input ref={videoUploadRef} className="creator-hidden-input" type="file" accept="video/mp4,video/webm,video/quicktime,.mov" onChange={event => { const file = event.target.files?.[0]; if (file) { setPostMode('video'); setPostFile(file); } event.target.value = ''; }} />
-              <input ref={photoUploadRef} className="creator-hidden-input" type="file" accept="image/jpeg,image/png,image/webp" onChange={event => { const file = event.target.files?.[0]; if (file) { setPostMode('photo'); setPostFile(file); } event.target.value = ''; }} />
+              <input ref={photoUploadRef} className="creator-hidden-input" type="file" accept="image/jpeg,image/png,image/webp" onChange={event => { const file = event.target.files?.[0]; if (file && file.size > 100 * 1024 * 1024) { setErrorText('This file is larger than POPPIT’s 100 MB upload limit. Choose a smaller file.'); event.target.value = ''; return; } if (file) { setPostMode('photo'); setPostFile(file); } event.target.value = ''; }} />
             </div>
             <form className="composer-card" onSubmit={createPost}>
               <div className="composer-author">
