@@ -2246,3 +2246,36 @@ a {
   background: rgba(220, 60, 60, .1);
   font-size: 12px;
 }
+
+/* POPPIT Studio immersive editor */
+.poppit-studio{display:grid;gap:0;overflow:hidden;margin:12px 0 18px;border:1px solid rgba(135,157,190,.2);border-radius:22px;color:#f6f8fc;background:#080c13;box-shadow:0 22px 65px rgba(0,0,0,.3)}
+.studio-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:64px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.08);background:#0c121d}
+.studio-brand{display:flex;align-items:center;gap:9px;min-width:0}.studio-brand>span:last-child{display:grid;gap:2px}.studio-brand strong{font-size:13px}.studio-brand small{color:#8f9cb0;font-size:10px}
+.studio-brand-mark{display:grid;place-items:center;width:35px;height:35px;border-radius:12px;color:#09111c;background:linear-gradient(135deg,#91baff,#b9ef82);font-weight:900;font-size:17px}
+.studio-step{color:#8290a5;font-size:9px;font-weight:800;letter-spacing:.16em}
+.studio-export-top{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:0;border-radius:11px;color:#09111c;background:#b9ef82;font-size:12px;font-weight:800}
+.studio-export-top:disabled{opacity:.55}
+.studio-preview-stage{position:relative;display:grid;place-items:center;min-height:310px;max-height:520px;padding:16px;background:radial-gradient(ellipse at 50% 35%,#1a2637,#080c13 72%)}
+.studio-video-preview{display:block;width:auto;max-width:100%;height:min(58vh,480px);min-height:250px;aspect-ratio:9/16;object-fit:contain;border-radius:13px;background:#020407}
+.studio-play-button{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:54px;height:54px;border:1px solid rgba(255,255,255,.3);border-radius:50%;color:#fff;background:rgba(5,10,18,.62);backdrop-filter:blur(10px)}
+.studio-preview-tag{position:absolute;top:25px;left:25px;padding:5px 8px;border-radius:6px;color:#e9f2ff;background:rgba(0,0,0,.48);font-size:9px;font-weight:800;letter-spacing:.12em}
+.studio-mute-button{position:absolute;right:24px;bottom:24px;display:grid;place-items:center;width:38px;height:38px;border:1px solid rgba(255,255,255,.18);border-radius:50%;color:white;background:rgba(0,0,0,.55)}
+.studio-toolrail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;padding:11px 8px;border-top:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);background:#0d1420}
+.studio-toolrail button{display:grid;justify-items:center;gap:5px;min-width:0;padding:8px 2px;border:1px solid transparent;border-radius:11px;color:#aab6c8;background:transparent;font-size:10px;font-weight:700}
+.studio-toolrail button.selected{border-color:rgba(146,187,255,.24);color:#c6ddff;background:rgba(119,170,255,.12)}
+.studio-toolrail button.studio-tool-disabled{opacity:.38}
+.studio-timeline-panel{display:grid;gap:13px;padding:15px 13px;background:#0a101a}
+.studio-timeline-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.studio-timeline-heading strong{font-size:13px}.studio-timeline-heading span{color:#c9d3e2;font-size:11px;font-variant-numeric:tabular-nums}.studio-timeline-heading i{padding:0 4px;color:#65748a;font-style:normal}
+.studio-filmstrip{position:relative;display:flex;height:72px;overflow:hidden;border:2px solid #b9ef82;border-radius:8px;background:#202b3b;isolation:isolate}
+.studio-filmstrip img{flex:1 1 0;width:12.5%;min-width:0;height:100%;object-fit:cover}.studio-filmstrip-loading{display:grid;place-items:center;width:100%;color:#aebbd0;font-size:11px}
+.studio-trim-shade{position:absolute;z-index:2;top:0;bottom:0;background:rgba(0,0,0,.58);pointer-events:none}.studio-shade-left{left:0;border-right:2px solid #b9ef82}.studio-shade-right{right:0;border-left:2px solid #b9ef82}
+.studio-playhead{position:absolute;z-index:3;top:-2px;bottom:-2px;width:2px;background:#fff;box-shadow:0 0 8px #000;pointer-events:none}
+.studio-range-controls{display:grid;gap:9px}.studio-range-controls label{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:9px}.studio-range-controls label span{color:#b9ef82;font-size:10px;font-weight:900;letter-spacing:.1em}
+.studio-range-controls input,.studio-scrub input,.studio-cover-tool input{width:100%;accent-color:#b9ef82}
+.studio-scrub{display:grid;gap:6px;color:#8f9cb0;font-size:10px}.studio-trim-footer{display:flex;align-items:center;gap:8px;color:#8f9cb0;font-size:10px}.studio-trim-footer strong{margin-right:auto;color:#e9f3ff;font-size:12px;font-variant-numeric:tabular-nums}
+.studio-cover-tool{display:grid;gap:10px;color:#aebbd0;font-size:11px}.studio-cover-tool p{margin:0;line-height:1.5}.studio-cover-tool span{color:#dce8f8}
+.studio-sound-tool{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:#111b2a}.studio-sound-tool>div{display:grid;gap:3px;flex:1}.studio-sound-tool strong{font-size:11px}.studio-sound-tool small{color:#8f9cb0;font-size:10px}.studio-sound-tool button{padding:7px 9px;border:1px solid rgba(255,255,255,.14);border-radius:9px;color:#eaf2ff;background:#1b2a3e;font-size:10px}
+.studio-bottom{display:grid;gap:10px;padding:14px;border-top:1px solid rgba(255,255,255,.08);background:#0d1420}.studio-bottom-copy{display:grid;gap:3px}.studio-bottom-copy strong{font-size:12px}.studio-bottom-copy small,.studio-limit-note{color:#8795a9;font-size:10px;line-height:1.45}
+.studio-render-button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:47px;border:0;border-radius:13px;color:#08111d;background:linear-gradient(100deg,#a9caff,#c4f28e);font-size:13px;font-weight:900}.studio-render-button:disabled{opacity:.5}
+.studio-progress{display:flex;align-items:center;gap:6px;margin:0;color:#a9caff;font-size:10px}.studio-error{margin:0;padding:10px 12px;border-radius:10px;color:#ffbcbc;background:rgba(220,60,60,.12);font-size:11px}.studio-limit-note{text-align:center}
+@media(max-width:520px){.poppit-studio{margin-left:-2px;margin-right:-2px;border-radius:17px}.studio-preview-stage{min-height:285px;padding:12px}.studio-video-preview{height:min(52vh,410px);min-height:230px}.studio-filmstrip{height:62px}}
