@@ -1753,7 +1753,7 @@ function App() {
                   {postMode === 'video' ? <Video size={18} /> : <ImagePlus size={18} />}
                   <span>{postMode === 'video' ? 'Choose video' : postMode === 'photo' ? 'Choose photo' : 'Add media'}</span>
                 </label>
-                {postMode === 'video' && <span className="tiny-note">MP4, WebM or iPhone MOV · Maximum 50 MB per video.</span>}
+                {postMode === 'video' && <span className="tiny-note">MP4, WebM or iPhone MOV · Maximum 100 MB per video.</span>}
                 {postMode === 'photo' && <span className="tiny-note">JPG, PNG or WebP · Maximum 50 MB per file.</span>}
                 <select
                   value={visibility}
@@ -2120,23 +2120,35 @@ function App() {
         </div>
       </aside>
 
-      <nav className="mobile-nav">
+      <nav className="mobile-nav" aria-label="Main navigation">
         {navItems
           .filter(item =>
             ['home', 'discover', 'create', 'inbox', 'profile'].includes(item.id)
           )
           .map(item => {
             const Icon = item.icon;
+            const isCreate = item.id === 'create';
             return (
               <button
                 key={item.id}
-                className={
-                  tab === item.id ? 'mobile-nav-item active' : 'mobile-nav-item'
-                }
-                onClick={() => setTab(item.id)}
+                type="button"
+                aria-label={isCreate ? 'Create a post' : item.label}
+                aria-current={tab === item.id ? 'page' : undefined}
+                className={[
+                  'mobile-nav-item',
+                  tab === item.id ? 'active' : '',
+                  isCreate ? 'mobile-nav-create' : '',
+                ].filter(Boolean).join(' ')}
+                onClick={() => {
+                  setTab(item.id);
+                  setNotice('');
+                  setErrorText('');
+                }}
               >
-                <Icon size={20} />
-                <span>{item.label}</span>
+                <span className={isCreate ? 'mobile-nav-create-icon' : 'mobile-nav-icon'}>
+                  <Icon size={isCreate ? 25 : 21} strokeWidth={isCreate ? 2.5 : 1.9} />
+                </span>
+                <span>{isCreate ? 'Create' : item.label}</span>
               </button>
             );
           })}
