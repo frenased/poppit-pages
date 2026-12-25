@@ -2150,3 +2150,57 @@ a {
   .creator-launch-option small { font-size: 9px; }
   .creator-launch-icon { width: 40px; height: 40px; }
 }
+
+
+/* Video review and lightweight creator controls */
+.video-edit-panel {
+  display: grid;
+  gap: 12px;
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid var(--line, rgba(148, 163, 184, .22));
+  border-radius: 18px;
+  background: rgba(12, 22, 38, .55);
+}
+.video-edit-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.video-edit-heading > div { display: grid; gap: 3px; }
+.video-edit-heading strong { font-size: 14px; }
+.video-edit-heading small, .video-edit-note { color: var(--muted, #8b98aa); font-size: 11px; }
+.video-sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 7px 10px;
+  border: 1px solid var(--line, rgba(148, 163, 184, .25));
+  border-radius: 999px;
+  color: inherit;
+  background: rgba(255,255,255,.045);
+  font-size: 11px;
+  cursor: pointer;
+}
+.video-edit-preview {
+  display: block;
+  width: min(100%, 390px);
+  max-height: 520px;
+  margin: 0 auto;
+  border-radius: 14px;
+  background: #05080d;
+  object-fit: contain;
+}
+.video-preview-timeline { display: grid; gap: 5px; }
+.video-preview-timeline input { width: 100%; accent-color: #83b4ff; }
+.video-preview-timeline > div {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted, #8b98aa);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.video-edit-note { margin: 0; line-height: 1.45; }
