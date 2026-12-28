@@ -49,6 +49,7 @@ export default function PhotoStudio({ file, caption, onExport }: {
   const [layers, setLayers] = useState<StickerLayer[]>([]);
   const [selectedId, setSelectedId] = useState('');
   const [music, setMusic] = useState<File|null>(null);
+  const [musicUrl, setMusicUrl] = useState('');
   const [volume, setVolume] = useState(0.7);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState('');
@@ -64,6 +65,11 @@ export default function PhotoStudio({ file, caption, onExport }: {
     layers.filter(layer => layer.kind === 'gif').forEach(layer => URL.revokeObjectURL(layer.url));
     engineUrls.current.forEach(URL.revokeObjectURL);
   }, []);
+  useEffect(() => {
+    if (!music) { setMusicUrl(''); return; }
+    const url = URL.createObjectURL(music); setMusicUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [music]);
   useEffect(() => {
     if (previewPlaying && music && audioRef.current) { audioRef.current.currentTime = 0; void audioRef.current.play().catch(() => setError('Tap preview again to allow audio playback.')); }
     else audioRef.current?.pause();
@@ -209,7 +215,7 @@ export default function PhotoStudio({ file, caption, onExport }: {
     <div className="studio-timeline-panel photo-studio-tools">
       <div className="studio-timeline-heading"><strong>Choose music & control volume</strong><span>{music?'Selected':'Optional'}</span></div>
       <div className="studio-sound-tool studio-sound-library"><Music2 size={20}/><div><strong>{music?music.name:'Add music from your device'}</strong><small>{music?'Music will play through the 8-second photo video.':'MP3, M4A, WAV, AAC or OGG · 25 MB max.'}</small></div><label className="studio-audio-pick">{music?'Change music':'Choose music'}<input id="poppit-music-picker" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac,.ogg" onChange={event=>{const chosen=event.target.files?.[0];if(chosen&&chosen.size>MAX_AUDIO_BYTES)setError('Music files must be 25 MB or smaller.');else if(chosen){setMusic(chosen);setError('');setPreviewPlaying(false);}event.target.value='';}}/></label>{music&&<button type="button" onClick={()=>{setMusic(null);setPreviewPlaying(false);}}>Remove</button>}</div>
-      {music&&<><label className="studio-volume-control"><span>Music volume</span><input type="range" min="0" max="1" step=".05" value={volume} onChange={event=>setVolume(Number(event.target.value))}/><small>{Math.round(volume*100)}%</small></label><audio ref={audioRef} src={URL.createObjectURL(music)} onEnded={()=>setPreviewPlaying(false)} /><button type="button" className="video-sound-toggle" onClick={()=>setPreviewPlaying(value=>!value)}><Volume2 size={15}/>{previewPlaying?'Pause music preview':'Preview music'}</button></>}
+      {music&&<><label className="studio-volume-control"><span>Music volume</span><input type="range" min="0" max="1" step=".05" value={volume} onChange={event=>setVolume(Number(event.target.value))}/><small>{Math.round(volume*100)}%</small></label><audio ref={audioRef} src={musicUrl} onEnded={()=>setPreviewPlaying(false)} /><button type="button" className="video-sound-toggle" onClick={()=>setPreviewPlaying(value=>!value)}><Volume2 size={15}/>{previewPlaying?'Pause music preview':'Preview music'}</button></>}
     </div>
     <div className="studio-bottom"><div className="studio-caption-preview"><strong>Caption preview</strong><p>{caption.trim()||'Your photo description will appear here…'}</p><small>{caption.length}/2,200 characters · This description appears with your published post.</small></div><div className="studio-bottom-copy"><strong>Preview your complete post</strong><small>{music||layers.some(layer=>layer.kind==='gif')?'Music or animated GIFs will export as an 8-second MP4, with the photo held still.':'Your photo and emoji stickers will export as an edited image.'}</small></div><button type="button" className="studio-render-button" onClick={exportPhoto} disabled={busy}><ImageIcon size={17}/>{busy?'Exporting…':music||layers.some(layer=>layer.kind==='gif')?'Export photo video':'Apply stickers & export photo'}</button>{busy&&<p className="studio-progress" role="status">{progress||'Rendering your post. Keep POPPIT open.'}</p>}{error&&<p className="studio-error" role="alert">{error}</p>}<small className="studio-limit-note">Photo: 100 MB max · Music: 25 MB max · Up to 5 animated GIFs · Photo video duration: 8 seconds · Caption: 2,200 characters.</small></div>
   </section>;
