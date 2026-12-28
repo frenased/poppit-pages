@@ -2312,3 +2312,20 @@ a {
 .photo-studio-rail>span{display:flex;align-items:center;justify-content:center;gap:7px;padding:8px;color:#c6ddff;font-size:11px;font-weight:700}
 .photo-studio-tools{gap:12px}
 @media(max-width:520px){.studio-photo-preview{height:min(52vh,410px);min-height:220px}}
+
+/* POPPIT photo sticker and music editor */
+.photo-emoji-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.photo-emoji-grid button{min-height:42px;border:1px solid rgba(255,255,255,.09);border-radius:10px;background:#142033;font-size:23px}
+.photo-sticker-layer{position:absolute;z-index:4;transform:translate(-50%,-50%);display:grid;place-items:center;min-width:42px;min-height:42px;padding:3px;border:1px dashed transparent;border-radius:10px;touch-action:none;cursor:grab;user-select:none}
+.photo-sticker-layer.active{border-color:#b9ef82;background:rgba(0,0,0,.18)}
+.photo-sticker-layer span{font-size:clamp(30px,9vw,62px);filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+.photo-sticker-layer img{display:block;width:clamp(54px,18vw,110px);max-height:150px;object-fit:contain;pointer-events:none}
+.photo-layer-list{display:grid;gap:6px}
+.photo-layer-list>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border:1px solid rgba(255,255,255,.08);border-radius:9px;color:#dce8fb;font-size:11px}
+.photo-layer-list button{display:grid;place-items:center;width:28px;height:28px;border:0;border-radius:8px;color:#ffc0c0;background:rgba(255,90,90,.1)}
+.photo-gif-picker{width:max-content}
+.photo-gif-picker input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.photo-studio .studio-toolrail button{display:grid;justify-items:center;gap:5px;min-width:0;padding:8px 2px;border:1px solid transparent;border-radius:11px;color:#aab6c8;background:transparent;font-size:10px;font-weight:700}
+.photo-studio .studio-toolrail button.selected{border-color:rgba(146,187,255,.24);color:#c6ddff;background:rgba(119,170,255,.12)}
+.photo-studio audio{display:none}
+@media(max-width:520px){.photo-emoji-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.photo-sticker-layer img{width:clamp(48px,16vw,90px)}}
