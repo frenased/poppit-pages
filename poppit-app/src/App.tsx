@@ -1761,7 +1761,10 @@ function App() {
               {postMode === 'photo' && postFile && (
                 <PhotoStudio file={postFile} caption={caption} onExport={editedPhoto => {
                   setPostFile(editedPhoto);
-                  setNotice('Edited photo is ready. Review the preview, then publish when you are happy.');
+                  setPostMode(editedPhoto.type === 'video/mp4' ? 'video' : 'photo');
+                  setNotice(editedPhoto.type === 'video/mp4'
+                    ? 'Your photo video is ready. Review it, then publish when you are happy.'
+                    : 'Edited photo is ready. Review it, then publish when you are happy.');
                   setErrorText('');
                 }} />
               )}
