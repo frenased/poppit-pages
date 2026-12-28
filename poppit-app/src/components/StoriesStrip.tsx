@@ -53,6 +53,28 @@ export default function StoriesStrip({ profile, userId }: { profile: StoryOwner 
 
   useEffect(() => { void loadStories(); }, [loadStories]);
 
+  // Remove stories from every open Story surface as soon as their 24-hour
+  // lifetime ends, even if the viewer has been left open in the foreground.
+  useEffect(() => {
+    const expiryCheck = window.setInterval(() => {
+      const now = Date.now();
+      setStories(current => current.filter(story => new Date(story.expires_at).getTime() > now));
+      setActiveStory(current => (
+        current && new Date(current.expires_at).getTime() <= now ? null : current
+      ));
+    }, 15000);
+    return () => window.clearInterval(expiryCheck);
+  }, []);
+
+  function openStory(story: Story) {
+    if (new Date(story.expires_at).getTime() <= Date.now()) {
+      setStories(current => current.filter(item => item.id !== story.id));
+      setActiveStory(null);
+      return;
+    }
+    setActiveStory(story);
+  }
+
   async function createStory(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const content = draft.trim();
@@ -102,7 +124,7 @@ export default function StoriesStrip({ profile, userId }: { profile: StoryOwner 
           <small>Your story</small>
         </button>
         {stories.filter(story => story.user_id !== userId).map(story => (
-          <button className="story-person" type="button" key={story.id} onClick={() => setActiveStory(story)}>
+          <button className="story-person" type="button" key={story.id} onClick={() => openStory(story)}>
             <span className="story-ring story-ring-active">
               {story.profiles ? <StoryAvatar profile={story.profiles} /> : <span className="story-avatar story-avatar-fallback">P</span>}
             </span>
@@ -150,7 +172,7 @@ export default function StoriesStrip({ profile, userId }: { profile: StoryOwner 
         </div>
       )}
 
-      {activeStory && (
+      {activeStory && new Date(activeStory.expires_at).getTime() > Date.now() && (
         <div className="story-modal-backdrop" role="presentation" onClick={() => setActiveStory(null)}>
           <section className="story-viewer" role="dialog" aria-modal="true" aria-label="Story" onClick={event => event.stopPropagation()}>
             <div className="story-viewer-top">
