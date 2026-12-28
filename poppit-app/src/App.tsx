@@ -1051,32 +1051,17 @@ function App() {
         if (!contentType) throw new Error('The selected media type is not supported.');
 
         uploadedProvider = 'b2';
-        try {
-          const signed = await api.post('/api/media/upload-url', {
-            accessToken, path: uploadedPath, contentType, size: postFile.size,
-          });
-          const uploadUrl = signed.data?.uploadUrl;
-          const uploadHeaders = signed.data?.headers as Record<string, string>;
-          if (typeof uploadUrl !== 'string') throw new Error('Backblaze did not return an upload URL.');
-          const uploaded = await fetch(uploadUrl, {
-            method: 'PUT', headers: uploadHeaders, body: postFile,
-          });
-          if (!uploaded.ok) throw new Error('Backblaze upload failed.');
-          setPostUploadProgress(100);
-        } catch {
-          if (postFile.size > 50 * 1024 * 1024) {
-            throw new Error('Backblaze upload could not be completed. Files over 50 MB require Backblaze; please try again.');
-          }
-          uploadedProvider = 'supabase';
-          if (postType === 'video') {
-            await uploadVideoResumably(postFile, uploadedPath, accessToken, contentType, setPostUploadProgress);
-          } else {
-            const { error: uploadError } = await supabase.storage
-              .from('poppit-media')
-              .upload(uploadedPath, postFile, { upsert: false, contentType, cacheControl: '3600' });
-            if (uploadError) throw new Error(`Photo upload failed: ${uploadError.message}`);
-          }
-        }
+        const signed = await api.post('/api/media/upload-url', {
+          accessToken, path: uploadedPath, contentType, size: postFile.size,
+        });
+        const uploadUrl = signed.data?.uploadUrl;
+        const uploadHeaders = signed.data?.headers as Record<string, string>;
+        if (typeof uploadUrl !== 'string') throw new Error('Backblaze did not return an upload URL.');
+        const uploaded = await fetch(uploadUrl, {
+          method: 'PUT', headers: uploadHeaders, body: postFile,
+        });
+        if (!uploaded.ok) throw new Error('Backblaze upload failed. Please try again.');
+        setPostUploadProgress(100);
 
         const { error: mediaError } = await supabase.from('post_media').insert({
           post_id: created.id,
