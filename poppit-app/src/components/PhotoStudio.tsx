@@ -163,7 +163,7 @@ export default function PhotoStudio({ file, caption, onExport }: {
       for(let i=0;i<gifLayers.length;i++) await ffmpeg.writeFile(`sticker-${i}.gif`,new Uint8Array(await gifLayers[i].file!.arrayBuffer()));
       if(music)await ffmpeg.writeFile(musicName,new Uint8Array(await music.arrayBuffer()));
       setProgress('Rendering your photo video with sound and animated stickers…');
-      const args=['-loop','1','-framerate','30','-t',String(DURATION),'-i',input,'-i',overlay];
+      const args=['-loop','1','-framerate','30','-t',String(DURATION),'-i',input,'-loop','1','-framerate','30','-t',String(DURATION),'-i',overlay];
       gifLayers.forEach((_,i)=>args.push('-ignore_loop','0','-i',`sticker-${i}.gif`));
       if(music)args.push('-stream_loop','-1','-i',musicName);
       const filters:string[]=['[0:v][1:v]overlay=0:0:shortest=1[v1]'];
