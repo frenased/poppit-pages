@@ -11,9 +11,9 @@ The GitHub Actions workflow `POPPIT quality checks` runs:
 3. `npm run build`.
 
 Evidence:
-- Commit `8638106597895ed1197cdf31c3a2d91336b60628`: TypeScript validation and production build passed.
-- The preceding baseline run failed before build because `VideoTrimEditor.tsx` had a missing closing parenthesis in the filmstrip JSX. That defect was fixed in the working branch.
-- A later media-storage change makes new post uploads B2-only; it requires a fresh automated run before merge.
+- Commit `d480e2bf534f45e16663ee16e31d6bfd53354617`, GitHub Actions run #14: `npm ci`, TypeScript validation, and production build all passed.
+- The baseline run on `main` failed before build because `VideoTrimEditor.tsx` had a missing closing parenthesis in the filmstrip JSX. That defect was fixed in the working branch.
+- The B2-only new-post upload change is included in the successful run.
 
 ## Architecture verified from source
 
