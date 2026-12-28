@@ -71,9 +71,12 @@ export default function PhotoStudio({ file, caption, onExport }: {
     return () => URL.revokeObjectURL(url);
   }, [music]);
   useEffect(() => {
-    if (previewPlaying && music && audioRef.current) { audioRef.current.currentTime = 0; void audioRef.current.play().catch(() => setError('Tap preview again to allow audio playback.')); }
+    if (audioRef.current) audioRef.current.volume = volume;
+  }, [volume, musicUrl]);
+  useEffect(() => {
+    if (previewPlaying && music && audioRef.current) { audioRef.current.currentTime = 0; audioRef.current.volume = volume; void audioRef.current.play().catch(() => setError('Tap preview again to allow audio playback.')); }
     else audioRef.current?.pause();
-  }, [previewPlaying, music]);
+  }, [previewPlaying, music, volume]);
 
   function addEmoji(emoji: string) {
     const layer: StickerLayer = { id: crypto.randomUUID(), kind: 'emoji', value: emoji, url: '', x: 50, y: 50 };
@@ -124,7 +127,8 @@ export default function PhotoStudio({ file, caption, onExport }: {
       const ctx=canvas.getContext('2d'); if(!ctx) throw new Error('Photo editing is not available in this browser.');
       ctx.drawImage(image,0,0,canvas.width,canvas.height);
       const fontSize=Math.max(24,Math.round(canvas.width*.065));
-      if(text.trim()) {
+      const hasMotion=Boolean(music)||layers.some(layer=>layer.kind==='gif');
+      if(text.trim() && !hasMotion) {
         ctx.font=`800 ${fontSize}px system-ui,sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
         const words=text.trim().split(/\\s+/); const lines:string[]=[]; let line='';
         for(const word of words){const candidate=line?`${line} ${word}`:word;if(ctx.measureText(candidate).width>canvas.width*.82&&line){lines.push(line);line=word;}else line=candidate;}
@@ -140,7 +144,6 @@ export default function PhotoStudio({ file, caption, onExport }: {
         ctx.fillText(layer.value,canvas.width*layer.x/100,canvas.height*layer.y/100,size*1.8);ctx.shadowBlur=0;
       });
       const still=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Could not render this photo.')),'image/jpeg',.92));
-      const hasMotion=Boolean(music)||layers.some(layer=>layer.kind==='gif');
       if(!hasMotion) {
         const output=new File([still],'poppit-edited-photo.jpg',{type:'image/jpeg',lastModified:Date.now()});
         if(output.size>MAX_BYTES)throw new Error('The edited photo exceeds POPPIT’s 100 MB limit.');
