@@ -80,6 +80,8 @@ export default function StoriesStrip({ profile, userId }: { profile: StoryOwner 
     return () => URL.revokeObjectURL(url);
   }, [mediaFile]);
 
+  const activeStory = activeIndex >= 0 ? stories[activeIndex] : null;
+
   useEffect(() => {
     const expiryCheck = window.setInterval(() => {
       const now = Date.now();
@@ -89,7 +91,6 @@ export default function StoriesStrip({ profile, userId }: { profile: StoryOwner 
     return () => window.clearInterval(expiryCheck);
   }, [activeStory?.id, activeStory?.expires_at]);
 
-  const activeStory = activeIndex >= 0 ? stories[activeIndex] : null;
   const goNext = useCallback(() => {
     setActiveIndex(current => current >= 0 && current < stories.length - 1 ? current + 1 : -1);
     setProgress(0);
