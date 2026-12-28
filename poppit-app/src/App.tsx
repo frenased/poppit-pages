@@ -35,7 +35,6 @@ import {
   X,
 } from 'lucide-react';
 import { api } from './lib/poppit-api';
-import * as tus from 'tus-js-client';
 import { supabase } from './lib/supabase';
 import StoriesStrip from './components/StoriesStrip';
 import VideoTrimEditor from './components/VideoTrimEditor';
@@ -102,54 +101,6 @@ function getVideoContentType(file: File): string | null {
     ? file.type
     : byExtension[extension || ''];
   return detected || null;
-}
-
-function uploadVideoResumably(
-  file: File,
-  objectPath: string,
-  accessToken: string,
-  contentType: string,
-  onProgress: (percentage: number) => void
-): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const upload = new tus.Upload(file, {
-      endpoint: 'https://yhqzauztfqwohjdyydzm.storage.supabase.co/storage/v1/upload/resumable',
-      retryDelays: [0, 3000, 5000, 10000, 20000],
-      headers: {
-        authorization: `Bearer ${accessToken}`,
-      },
-      uploadDataDuringCreation: true,
-      removeFingerprintOnSuccess: true,
-      chunkSize: 6 * 1024 * 1024,
-      fingerprint: () => Promise.resolve(
-        `poppit-media:${objectPath}:${file.name}:${file.size}:${file.lastModified}`
-      ),
-      metadata: {
-        bucketName: 'poppit-media',
-        objectName: objectPath,
-        contentType,
-        cacheControl: '3600',
-      },
-      onError: error => reject(
-        new Error(error.message || 'The video upload could not be completed.')
-      ),
-      onProgress: (bytesUploaded, bytesTotal) => {
-        if (bytesTotal > 0) {
-          onProgress(Math.min(100, Math.round((bytesUploaded / bytesTotal) * 100)));
-        }
-      },
-      onSuccess: () => resolve(),
-    });
-
-    void upload.findPreviousUploads()
-      .then(previousUploads => {
-        if (previousUploads.length > 0) {
-          upload.resumeFromPreviousUpload(previousUploads[0]);
-        }
-        upload.start();
-      })
-      .catch(reject);
-  });
 }
 
 function Avatar({
