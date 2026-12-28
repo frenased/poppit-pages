@@ -33,6 +33,7 @@ export default function StoriesStrip({ profile, userId }: { profile: StoryOwner 
   const [draft, setDraft] = useState('');
   const [storyStickers, setStoryStickers] = useState<string[]>([]);
   const [mediaFile, setMediaFile] = useState<File | null>(null);
+  const [mediaPreview, setMediaPreview] = useState('');
   const [audience, setAudience] = useState<'public' | 'followers'>(profile?.is_private ? 'followers' : 'public');
   const [creating, setCreating] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -73,18 +74,20 @@ export default function StoriesStrip({ profile, userId }: { profile: StoryOwner 
   useEffect(() => { void loadStories(); }, [loadStories]);
 
   useEffect(() => {
+    if (!mediaFile) { setMediaPreview(''); return; }
+    const url = URL.createObjectURL(mediaFile);
+    setMediaPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [mediaFile]);
+
+  useEffect(() => {
     const expiryCheck = window.setInterval(() => {
       const now = Date.now();
       setStories(current => current.filter(story => new Date(story.expires_at).getTime() > now));
-      setActiveIndex(current => {
-        if (current < 0) return current;
-        const currentStory = stories[current];
-        if (!currentStory || new Date(currentStory.expires_at).getTime() <= now) return -1;
-        return current;
-      });
+      if (activeStory && new Date(activeStory.expires_at).getTime() <= now) setActiveIndex(-1);
     }, 15000);
     return () => window.clearInterval(expiryCheck);
-  }, [stories]);
+  }, [activeStory?.id, activeStory?.expires_at]);
 
   const activeStory = activeIndex >= 0 ? stories[activeIndex] : null;
   const goNext = useCallback(() => {
@@ -244,7 +247,7 @@ export default function StoriesStrip({ profile, userId }: { profile: StoryOwner 
                 <span>{mediaFile ? mediaFile.name : 'Add a photo or video'}</span>
                 <input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" onChange={event => { setMediaFile(event.target.files?.[0] || null); event.target.value=''; }} />
               </label>
-              {mediaFile && <div className="story-upload-preview">{mediaFile.type.startsWith('video/') ? <video src={URL.createObjectURL(mediaFile)} controls playsInline /> : <img src={URL.createObjectURL(mediaFile)} alt="Story preview" />}</div>}
+              {mediaFile && <div className="story-upload-preview">{mediaFile.type.startsWith('video/') ? <video src={mediaPreview} controls playsInline /> : <img src={mediaPreview} alt="Story preview" />}</div>}
               <textarea value={draft} onChange={event => setDraft(event.target.value)} placeholder="Add a caption…" maxLength={500} rows={3} />
               <StickerPicker selected={storyStickers} onChange={setStoryStickers} label="Stickers for your Story" />
               <div className="story-compose-meta"><span>{draft.length}/500</span><span>Expires automatically after 24 hours</span></div>
