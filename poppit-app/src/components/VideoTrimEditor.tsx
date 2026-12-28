@@ -282,7 +282,7 @@ export default function VideoTrimEditor({ file, caption, onExport }: {
         </div>
         {activeTool === 'trim' && <>
           <div className="studio-filmstrip" aria-label="Video frame timeline">
-            {thumbnails.length ? thumbnails.map((src, index) => <img key={index} src={src} alt="" /> : <span className="studio-filmstrip-loading">Preparing video frames…</span>}
+            {thumbnails.length ? thumbnails.map((src, index) => <img key={index} src={src} alt="" />) : <span className="studio-filmstrip-loading">Preparing video frames…</span>}
             <div className="studio-trim-shade studio-shade-left" style={{ width: duration ? `${trimStart / duration * 100}%` : '0%' }} />
             <div className="studio-trim-shade studio-shade-right" style={{ left: duration ? `${trimEnd / duration * 100}%` : '100%' }} />
             <div className="studio-playhead" style={{ left: duration ? `${playhead / duration * 100}%` : '0%' }} />
