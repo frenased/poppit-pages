@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowLeft, Check, ChevronDown, Crop, Music2, Pause, Play,
+  Check, Crop, Music2, Pause, Play,
   Scissors, Sparkles, Type, Volume2, VolumeX,
 } from 'lucide-react';
 
@@ -27,8 +27,8 @@ async function createWorkerUrl() {
   if (!response.ok) throw new Error('Could not download the video editor worker.');
   let source = await response.text();
   for (const name of ['const', 'utils', 'errors']) {
-    source = source.replaceAll(`"./${name}.js"`, `"${FFMPEG_MODULE_BASE}/${name}.js"`)
-      .replaceAll(`'./${name}.js'`, `'${FFMPEG_MODULE_BASE}/${name}.js'`);
+    source = source.split(`"./${name}.js"`).join(`"${FFMPEG_MODULE_BASE}/${name}.js"`)
+      .split(`'./${name}.js'`).join(`'${FFMPEG_MODULE_BASE}/${name}.js'`);
   }
   return URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
 }
