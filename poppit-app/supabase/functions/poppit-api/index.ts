@@ -163,14 +163,13 @@ Deno.serve(async (req: Request) => {
     if (action === "/api/media/download-url") {
       const path = safePath(input.path);
       if (!path) return fail("Invalid media path.", 400, origin);
-      const { data: rows, error } = await client
-        .from("post_media")
-        .select("storage_path")
-        .eq("storage_path", path)
-        .limit(1);
-      if (error || !rows?.length || rows[0].storage_path !== path) {
-        return fail("Media is unavailable.", 404, origin);
-      }
+      const [{ data: postRows, error: postError }, { data: storyRows, error: storyError }] = await Promise.all([
+        client.from("post_media").select("storage_path").eq("storage_path", path).limit(1),
+        client.from("stories").select("media_path").eq("media_path", path).gt("expires_at", new Date().toISOString()).limit(1),
+      ]);
+      const postMatch = !postError && postRows?.some((row) => row.storage_path === path);
+      const storyMatch = !storyError && storyRows?.some((row) => row.media_path === path);
+      if (!postMatch && !storyMatch) return fail("Media is unavailable.", 404, origin);
       const { client: s3, bucket } = getB2();
       const url = await getSignedUrl(
         s3,
