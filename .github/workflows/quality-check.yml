@@ -1,6 +1,8 @@
 name: POPPIT quality checks
 
 on:
+  push:
+    branches: [poppit/quality-overhaul]
   pull_request:
     branches: [main]
     paths:
