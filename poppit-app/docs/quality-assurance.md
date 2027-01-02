@@ -1,6 +1,6 @@
 # POPPIT quality assurance
 
-Last reviewed: 2026-12-28
+Last reviewed: 2027-01-02
 
 ## Automated checks
 
@@ -14,6 +14,13 @@ Evidence:
 - Commit `d480e2bf534f45e16663ee16e31d6bfd53354617`, GitHub Actions run #14: `npm ci`, TypeScript validation, and production build all passed.
 - The baseline run on `main` failed before build because `VideoTrimEditor.tsx` had a missing closing parenthesis in the filmstrip JSX. That defect was fixed in the working branch.
 - The B2-only new-post upload change is included in the successful run.
+- Later interface commits were pushed after run #14. A new run for the latest branch head was not yet returned by the available GitHub Actions lookup, so the latest Following-feed and typography edits are not yet covered by a fresh passing run.
+
+## Interface changes in the current branch
+
+- The home feed now has working `For you` and `Following` filters. The Following view includes the signed-in user's own posts and posts from followed accounts, with a dedicated empty state when there is nothing to show.
+- POPPIT display headings and wordmark typography use Syne, while DM Sans remains the body typeface.
+- These are source-level changes only; visual review across real mobile devices and desktop browsers is still outstanding.
 
 ## Architecture verified from source
 
