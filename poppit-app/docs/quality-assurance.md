@@ -15,7 +15,7 @@ Evidence:
 - The baseline run on `main` failed before build because `VideoTrimEditor.tsx` had a missing closing parenthesis in the filmstrip JSX. That defect was fixed in the working branch.
 - The B2-only new-post upload change is included in the successful run.
 - Latest branch head `854c0f883284423f8aee2232d4a00d98727d7080`: GitHub Actions run #25 (pull request) and run #24 (push) both completed successfully. The latest run passed dependency installation, TypeScript validation, and the production build. Run #25: https://github.com/frenased/poppit-pages/actions/runs/53273699659.
-- After that run, only this QA document was updated to record the production migration and Edge Function deployment; the workflow will rerun for the documentation commit.
+- Following the production-preparation documentation update, GitHub Actions run #27 also passed dependency installation, TypeScript validation, and the production build on commit `0dadcd976c94cf627367c240b46057c71236612c`. Run #27: https://github.com/frenased/poppit-pages/actions/runs/53274062979.
 
 ## Interface changes in the current branch
 
