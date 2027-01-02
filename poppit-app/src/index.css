@@ -1,5 +1,5 @@
 /* POPPIT design system — brand foundation and application-wide styles. */
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap');
 
 :root {
   font-family: 'DM Sans', sans-serif;
@@ -53,7 +53,7 @@ a {
   min-height: 100vh;
 }
 .brand-mark {
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Syne', sans-serif;
   font-size: 31px;
   font-weight: 800;
   letter-spacing: -3px;
@@ -162,7 +162,7 @@ a {
   place-items: center;
   background: linear-gradient(145deg, #1e4c88, #17243c 75%);
   color: #d8e8ff;
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Syne', sans-serif;
   font-weight: 700;
 }
 
@@ -270,7 +270,7 @@ a {
 }
 .auth-art h1 {
   font:
-    700 clamp(48px, 6vw, 78px)/0.98 'Outfit',
+    700 clamp(48px, 6vw, 78px)/0.98 'Syne',
     sans-serif;
   letter-spacing: -0.055em;
   margin: 20px 0;
@@ -326,7 +326,7 @@ a {
 }
 .auth-form-wrap h2 {
   font:
-    700 35px/1.1 'Outfit',
+    700 35px/1.1 'Syne',
     sans-serif;
   letter-spacing: -0.04em;
   margin: 12px 0 8px;
@@ -439,7 +439,7 @@ a {
   gap: 11px;
   padding: 0 18px;
   font:
-    800 15px 'Outfit',
+    800 15px 'Syne',
     sans-serif;
   letter-spacing: 0.12em;
 }
@@ -523,7 +523,7 @@ a {
   display: block;
   margin-top: 8px;
   font:
-    600 14px 'Outfit',
+    600 14px 'Syne',
     sans-serif;
 }
 .sidebar-tip p {
@@ -595,7 +595,7 @@ a {
 .topbar h1 {
   margin: 4px 0 0;
   font:
-    700 25px 'Outfit',
+    700 25px 'Syne',
     sans-serif;
   letter-spacing: -0.035em;
 }
@@ -671,7 +671,7 @@ a {
 .note-number {
   color: var(--blue-2);
   font:
-    700 12px 'Outfit',
+    700 12px 'Syne',
     sans-serif;
 }
 .note-item p {
@@ -930,7 +930,7 @@ a {
 }
 .section-intro h2 {
   font:
-    700 31px 'Outfit',
+    700 31px 'Syne',
     sans-serif;
   letter-spacing: -0.04em;
   margin: 9px 0 6px;
@@ -1155,7 +1155,7 @@ a {
 .ai-feature-heading h3 {
   margin: 7px 0 5px;
   color: #f3f5fa;
-  font: 700 21px 'Outfit', sans-serif;
+  font: 700 21px 'Syne', sans-serif;
   letter-spacing: -0.035em;
 }
 .ai-feature-heading p {
@@ -1174,7 +1174,7 @@ a {
 .ai-recommendation-group h4 {
   margin: 0 0 10px;
   color: #dce7f8;
-  font: 600 13px 'Outfit', sans-serif;
+  font: 600 13px 'Syne', sans-serif;
 }
 .ai-recommendation-group .creator-list {
   margin-top: 0;
@@ -1359,7 +1359,7 @@ a {
 .profile-hero-copy h2 {
   margin: 9px 0 2px;
   font:
-    700 20px 'Outfit',
+    700 20px 'Syne',
     sans-serif;
 }
 .profile-hero-copy p {
@@ -1386,7 +1386,7 @@ a {
 }
 .profile-stats strong {
   font:
-    700 18px 'Outfit',
+    700 18px 'Syne',
     sans-serif;
 }
 .profile-stats span {
@@ -1413,7 +1413,7 @@ a {
 .profile-posts-heading h3 {
   margin: 5px 0 0;
   font:
-    600 17px 'Outfit',
+    600 17px 'Syne',
     sans-serif;
 }
 .editor-heading svg {
@@ -1516,7 +1516,7 @@ a {
 .empty-state h3 {
   margin: 17px 0 7px;
   font:
-    600 19px 'Outfit',
+    600 19px 'Syne',
     sans-serif;
 }
 .empty-state p {
@@ -1655,7 +1655,7 @@ a {
     align-items: center;
     gap: 7px;
     font:
-      800 12px 'Outfit',
+      800 12px 'Syne',
       sans-serif;
     letter-spacing: 0.1em;
   }
@@ -1880,7 +1880,7 @@ a {
 }
 .story-modal-heading h2 {
   margin: 6px 0 18px;
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Syne', sans-serif;
 }
 .story-composer-modal textarea {
   width: 100%;
@@ -1950,7 +1950,7 @@ a {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   color: #f4f7fc;
-  font-family: 'Outfit', sans-serif;
+  font-family: 'Syne', sans-serif;
   font-size: clamp(24px, 5vw, 34px);
   line-height: 1.35;
 }
