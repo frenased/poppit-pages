@@ -14,7 +14,7 @@ Evidence:
 - Commit `d480e2bf534f45e16663ee16e31d6bfd53354617`, GitHub Actions run #14: `npm ci`, TypeScript validation, and production build all passed.
 - The baseline run on `main` failed before build because `VideoTrimEditor.tsx` had a missing closing parenthesis in the filmstrip JSX. That defect was fixed in the working branch.
 - The B2-only new-post upload change is included in the successful run.
-- Later interface commits were pushed after run #14. A new run for the latest branch head was not yet returned by the available GitHub Actions lookup, so the latest Following-feed and typography edits are not yet covered by a fresh passing run.
+- Latest branch head `854c0f883284423f8aee2232d4a00d98727d7080`: GitHub Actions run #25 (pull request) and run #24 (push) both completed successfully. The latest run passed dependency installation, TypeScript validation, and the production build. Run #25: https://github.com/frenased/poppit-pages/actions/runs/53273699659.
 
 ## Interface changes in the current branch
 
