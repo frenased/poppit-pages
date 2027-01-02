@@ -539,6 +539,7 @@ function App() {
   const [session, setSession] = useState<any>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [tab, setTab] = useState<Tab>('home');
+  const [feedMode, setFeedMode] = useState<'for-you' | 'following'>('for-you');
   const [posts, setPosts] = useState<PostItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState('');
@@ -1217,8 +1218,13 @@ function App() {
     if (tab === 'saved') return posts.filter(post => post.saved);
     if (tab === 'profile' && profile)
       return posts.filter(post => post.user_id === profile.id);
+    if (tab === 'home' && feedMode === 'following') {
+      const followed = new Set(followingIds);
+      if (user?.id) followed.add(user.id);
+      return posts.filter(post => followed.has(post.user_id));
+    }
     return posts;
-  }, [posts, tab, profile]);
+  }, [posts, tab, profile, feedMode, followingIds, user?.id]);
 
   const navItems: { id: Tab; label: string; icon: typeof Home }[] = [
     { id: 'home', label: 'Home', icon: Home },
@@ -1358,14 +1364,19 @@ function App() {
             <StoriesStrip profile={profile} userId={user.id} />
             <div className="feed-toolbar">
               <div>
-                <button className="feed-filter active">For you</button>
                 <button
-                  className="feed-filter"
-                  onClick={() =>
-                    setNotice(
-                      'Following feed is being refined for the next release.'
-                    )
-                  }
+                  className={feedMode === 'for-you' ? 'feed-filter active' : 'feed-filter'}
+                  type="button"
+                  aria-pressed={feedMode === 'for-you'}
+                  onClick={() => setFeedMode('for-you')}
+                >
+                  For you
+                </button>
+                <button
+                  className={feedMode === 'following' ? 'feed-filter active' : 'feed-filter'}
+                  type="button"
+                  aria-pressed={feedMode === 'following'}
+                  onClick={() => setFeedMode('following')}
                 >
                   Following
                 </button>
