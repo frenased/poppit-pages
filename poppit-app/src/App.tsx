@@ -1405,23 +1405,32 @@ function App() {
                 <div className="empty-icon">
                   <Sparkles size={25} />
                 </div>
-                <h3>Your feed is a blank canvas.</h3>
+                <h3>
+                  {tab === 'home' && feedMode === 'following'
+                    ? followingIds.length === 0
+                      ? 'Your following list is empty.'
+                      : 'No new posts from your follows.'
+                    : 'Your feed is a blank canvas.'}
+                </h3>
                 <p>
-                  Be the first to post, or make your profile public so people
-                  can discover your channel.
+                  {tab === 'home' && feedMode === 'following'
+                    ? 'Explore POPPIT and follow creators to see their updates here.'
+                    : 'Be the first to post, or make your profile public so people can discover your channel.'}
                 </p>
                 <button
                   className="primary-btn"
-                  onClick={() => setTab('create')}
+                  onClick={() => setTab(tab === 'home' && feedMode === 'following' ? 'discover' : 'create')}
                 >
-                  Create your first post <ChevronRight size={17} />
+                  {tab === 'home' && feedMode === 'following' ? 'Discover creators' : 'Create your first post'} <ChevronRight size={17} />
                 </button>
-                <button
-                  className="secondary-btn"
-                  onClick={() => setTab('profile')}
-                >
-                  Set up your profile
-                </button>
+                {!(tab === 'home' && feedMode === 'following') && (
+                  <button
+                    className="secondary-btn"
+                    onClick={() => setTab('profile')}
+                  >
+                    Set up your profile
+                  </button>
+                )}
               </div>
             )}
           </>
