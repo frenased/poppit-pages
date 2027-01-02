@@ -15,6 +15,7 @@ Evidence:
 - The baseline run on `main` failed before build because `VideoTrimEditor.tsx` had a missing closing parenthesis in the filmstrip JSX. That defect was fixed in the working branch.
 - The B2-only new-post upload change is included in the successful run.
 - Latest branch head `854c0f883284423f8aee2232d4a00d98727d7080`: GitHub Actions run #25 (pull request) and run #24 (push) both completed successfully. The latest run passed dependency installation, TypeScript validation, and the production build. Run #25: https://github.com/frenased/poppit-pages/actions/runs/53273699659.
+- After that run, only this QA document was updated to record the production migration and Edge Function deployment; the workflow will rerun for the documentation commit.
 
 ## Interface changes in the current branch
 
@@ -58,6 +59,12 @@ These require a real signed-in browser session and a real B2 bucket. They have n
 - Leaked-password protection is disabled in Auth settings.
 - The Story delete, insert, and update RLS policies have performance advisories because auth function calls are evaluated per row. These are optimization warnings, not evidence that access control is bypassed.
 
+## Production preparation status
+
+- Applied migration `20270102084545_add_story_media` to the Supabase production project. Verified that `stories.media_path` and `stories.media_type` exist and that the content/media-type/pair constraints are present.
+- Deployed `poppit-api` Edge Function version 7 with JWT verification still enabled. The new signed-download authorization accepts post media and unexpired Story media under the caller's RLS context.
+- The frontend branch is still unmerged; the live website has not been updated to the new Stories interface.
+
 ## Release gate
 
-Do not merge or deploy this overhaul until the current branch passes automated checks and the manual media flows above have been tested. Apply the Story media migration and deploy the updated Edge Function before deploying the frontend that depends on those Story columns.
+Do not merge or deploy the frontend overhaul until the latest branch passes automated checks and the manual media flows above have been tested. The production database and API prerequisites are now in place, but actual B2 upload/playback, Story privacy/expiry, and editor exports still need real-browser verification.
