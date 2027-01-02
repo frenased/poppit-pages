@@ -35,7 +35,6 @@ import {
   X,
 } from 'lucide-react';
 import { api } from './lib/poppit-api';
-import * as tus from 'tus-js-client';
 import { supabase } from './lib/supabase';
 import StoriesStrip from './components/StoriesStrip';
 import VideoTrimEditor from './components/VideoTrimEditor';
@@ -102,54 +101,6 @@ function getVideoContentType(file: File): string | null {
     ? file.type
     : byExtension[extension || ''];
   return detected || null;
-}
-
-function uploadVideoResumably(
-  file: File,
-  objectPath: string,
-  accessToken: string,
-  contentType: string,
-  onProgress: (percentage: number) => void
-): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const upload = new tus.Upload(file, {
-      endpoint: 'https://yhqzauztfqwohjdyydzm.storage.supabase.co/storage/v1/upload/resumable',
-      retryDelays: [0, 3000, 5000, 10000, 20000],
-      headers: {
-        authorization: `Bearer ${accessToken}`,
-      },
-      uploadDataDuringCreation: true,
-      removeFingerprintOnSuccess: true,
-      chunkSize: 6 * 1024 * 1024,
-      fingerprint: () => Promise.resolve(
-        `poppit-media:${objectPath}:${file.name}:${file.size}:${file.lastModified}`
-      ),
-      metadata: {
-        bucketName: 'poppit-media',
-        objectName: objectPath,
-        contentType,
-        cacheControl: '3600',
-      },
-      onError: error => reject(
-        new Error(error.message || 'The video upload could not be completed.')
-      ),
-      onProgress: (bytesUploaded, bytesTotal) => {
-        if (bytesTotal > 0) {
-          onProgress(Math.min(100, Math.round((bytesUploaded / bytesTotal) * 100)));
-        }
-      },
-      onSuccess: () => resolve(),
-    });
-
-    void upload.findPreviousUploads()
-      .then(previousUploads => {
-        if (previousUploads.length > 0) {
-          upload.resumeFromPreviousUpload(previousUploads[0]);
-        }
-        upload.start();
-      })
-      .catch(reject);
-  });
 }
 
 function Avatar({
@@ -588,6 +539,7 @@ function App() {
   const [session, setSession] = useState<any>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [tab, setTab] = useState<Tab>('home');
+  const [feedMode, setFeedMode] = useState<'for-you' | 'following'>('for-you');
   const [posts, setPosts] = useState<PostItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState('');
@@ -1051,32 +1003,17 @@ function App() {
         if (!contentType) throw new Error('The selected media type is not supported.');
 
         uploadedProvider = 'b2';
-        try {
-          const signed = await api.post('/api/media/upload-url', {
-            accessToken, path: uploadedPath, contentType, size: postFile.size,
-          });
-          const uploadUrl = signed.data?.uploadUrl;
-          const uploadHeaders = signed.data?.headers as Record<string, string>;
-          if (typeof uploadUrl !== 'string') throw new Error('Backblaze did not return an upload URL.');
-          const uploaded = await fetch(uploadUrl, {
-            method: 'PUT', headers: uploadHeaders, body: postFile,
-          });
-          if (!uploaded.ok) throw new Error('Backblaze upload failed.');
-          setPostUploadProgress(100);
-        } catch {
-          if (postFile.size > 50 * 1024 * 1024) {
-            throw new Error('Backblaze upload could not be completed. Files over 50 MB require Backblaze; please try again.');
-          }
-          uploadedProvider = 'supabase';
-          if (postType === 'video') {
-            await uploadVideoResumably(postFile, uploadedPath, accessToken, contentType, setPostUploadProgress);
-          } else {
-            const { error: uploadError } = await supabase.storage
-              .from('poppit-media')
-              .upload(uploadedPath, postFile, { upsert: false, contentType, cacheControl: '3600' });
-            if (uploadError) throw new Error(`Photo upload failed: ${uploadError.message}`);
-          }
-        }
+        const signed = await api.post('/api/media/upload-url', {
+          accessToken, path: uploadedPath, contentType, size: postFile.size,
+        });
+        const uploadUrl = signed.data?.uploadUrl;
+        const uploadHeaders = signed.data?.headers as Record<string, string>;
+        if (typeof uploadUrl !== 'string') throw new Error('Backblaze did not return an upload URL.');
+        const uploaded = await fetch(uploadUrl, {
+          method: 'PUT', headers: uploadHeaders, body: postFile,
+        });
+        if (!uploaded.ok) throw new Error('Backblaze upload failed. Please try again.');
+        setPostUploadProgress(100);
 
         const { error: mediaError } = await supabase.from('post_media').insert({
           post_id: created.id,
@@ -1281,8 +1218,13 @@ function App() {
     if (tab === 'saved') return posts.filter(post => post.saved);
     if (tab === 'profile' && profile)
       return posts.filter(post => post.user_id === profile.id);
+    if (tab === 'home' && feedMode === 'following') {
+      const followed = new Set(followingIds);
+      if (user?.id) followed.add(user.id);
+      return posts.filter(post => followed.has(post.user_id));
+    }
     return posts;
-  }, [posts, tab, profile]);
+  }, [posts, tab, profile, feedMode, followingIds, user?.id]);
 
   const navItems: { id: Tab; label: string; icon: typeof Home }[] = [
     { id: 'home', label: 'Home', icon: Home },
@@ -1422,14 +1364,19 @@ function App() {
             <StoriesStrip profile={profile} userId={user.id} />
             <div className="feed-toolbar">
               <div>
-                <button className="feed-filter active">For you</button>
                 <button
-                  className="feed-filter"
-                  onClick={() =>
-                    setNotice(
-                      'Following feed is being refined for the next release.'
-                    )
-                  }
+                  className={feedMode === 'for-you' ? 'feed-filter active' : 'feed-filter'}
+                  type="button"
+                  aria-pressed={feedMode === 'for-you'}
+                  onClick={() => setFeedMode('for-you')}
+                >
+                  For you
+                </button>
+                <button
+                  className={feedMode === 'following' ? 'feed-filter active' : 'feed-filter'}
+                  type="button"
+                  aria-pressed={feedMode === 'following'}
+                  onClick={() => setFeedMode('following')}
                 >
                   Following
                 </button>
@@ -1458,23 +1405,32 @@ function App() {
                 <div className="empty-icon">
                   <Sparkles size={25} />
                 </div>
-                <h3>Your feed is a blank canvas.</h3>
+                <h3>
+                  {tab === 'home' && feedMode === 'following'
+                    ? followingIds.length === 0
+                      ? 'Your following list is empty.'
+                      : 'No new posts from your follows.'
+                    : 'Your feed is a blank canvas.'}
+                </h3>
                 <p>
-                  Be the first to post, or make your profile public so people
-                  can discover your channel.
+                  {tab === 'home' && feedMode === 'following'
+                    ? 'Explore POPPIT and follow creators to see their updates here.'
+                    : 'Be the first to post, or make your profile public so people can discover your channel.'}
                 </p>
                 <button
                   className="primary-btn"
-                  onClick={() => setTab('create')}
+                  onClick={() => setTab(tab === 'home' && feedMode === 'following' ? 'discover' : 'create')}
                 >
-                  Create your first post <ChevronRight size={17} />
+                  {tab === 'home' && feedMode === 'following' ? 'Discover creators' : 'Create your first post'} <ChevronRight size={17} />
                 </button>
-                <button
-                  className="secondary-btn"
-                  onClick={() => setTab('profile')}
-                >
-                  Set up your profile
-                </button>
+                {!(tab === 'home' && feedMode === 'following') && (
+                  <button
+                    className="secondary-btn"
+                    onClick={() => setTab('profile')}
+                  >
+                    Set up your profile
+                  </button>
+                )}
               </div>
             )}
           </>

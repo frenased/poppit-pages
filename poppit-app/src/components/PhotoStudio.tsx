@@ -26,8 +26,8 @@ async function workerUrl() {
   if (!response.ok) throw new Error('Could not download the export worker.');
   let source = await response.text();
   for (const name of ['const', 'utils', 'errors']) {
-    source = source.replaceAll(`"./${name}.js"`, `"${MODULE_BASE}/${name}.js"`)
-      .replaceAll(`'./${name}.js'`, `'${MODULE_BASE}/${name}.js'`);
+    source = source.split(`"./${name}.js"`).join(`"${MODULE_BASE}/${name}.js"`)
+      .split(`'./${name}.js'`).join(`'${MODULE_BASE}/${name}.js'`);
   }
   return URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
 }
